@@ -2,564 +2,265 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Classic Vault" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dime" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='rupeeGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e5e7eb'/%3E%3Cstop offset='100%25' stop-color='%239ca3af'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='112' font-weight='bold' fill='url(%23rupeeGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
-  <title>Classic Ledger &amp; Card Vault</title>
+  <title>Dime — Budget &amp; Expense Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Enforce Times New Roman across every element on the page */
-    *, *::before, *::after {
-      font-family: "Times New Roman", Times, Georgia, serif !important;
+    :root {
+      --bg-page: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #e5e5ea;
+      --text-primary: #111111;
+      --text-secondary: #6e6e73;
+      --border-hairline: rgba(60, 60, 67, 0.14);
+      --accent: #0a84ff;
+      --expense: #ff453a;
+      --income: #30d158;
+      --transfer: #5e5ce6;
+    }
+
+    body.dark {
+      --bg-page: #000000;
+      --bg-card: #1c1c1e;
+      --bg-subtle: #2c2c2e;
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989f;
+      --border-hairline: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
       box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    :root {
-      --bg-page: #f5f1e8;
-      --bg-surface: #fffdf9;
-      --bg-subtle: #ebe4d5;
-      --text-main: #1b1917;
-      --text-muted: #5c554e;
-      --border-line: #d6cbb8;
-      --accent-primary: #1f3a52;
-      --accent-secondary: #8b2635;
-      --accent-income: #1e5631;
-      --accent-expense: #8b2635;
-    }
-
-    body.dark-mode {
-      --bg-page: #141312;
-      --bg-surface: #1e1c1a;
-      --bg-subtle: #292623;
-      --text-main: #f3efe6;
-      --text-muted: #b5aba0;
-      --border-line: #3b3630;
-      --accent-primary: #7ca5c8;
-      --accent-secondary: #d46a78;
-      --accent-income: #57a773;
-      --accent-expense: #d46a78;
-    }
-
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
       background-color: var(--bg-page);
-      color: var(--text-main);
-      overflow-x: hidden;
+      color: var(--text-primary);
+      padding-bottom: 96px;
     }
 
-    .surface-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-line);
+    .dime-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
     }
 
-    .subtle-box {
+    .dime-subtle {
       background-color: var(--bg-subtle);
-      border: 1px solid var(--border-line);
+      color: var(--text-primary);
     }
 
-    .muted-text {
-      color: var(--text-muted);
+    .dime-muted {
+      color: var(--text-secondary);
     }
 
-    /* Standard landscape credit/prepaid card aspect ratio (~1.586:1) */
-    .landscape-card-frame {
-      aspect-ratio: 1.586 / 1;
-      width: 100%;
-      border-radius: 14px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-    }
-
-    /* iPhone safe area bottom toolbar */
-    .bottom-toolbar {
+    .modal-backdrop {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background-color: var(--bg-surface);
-      border-top: 1px solid var(--border-line);
-      padding-bottom: calc(8px + env(safe-area-inset-bottom));
-      padding-top: 6px;
-      z-index: 40;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
 
-    .main-scroll-area {
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-sheet {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px 22px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .stocks-chart-wrap {
+      position: relative;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .stocks-scrub-line {
+      position: absolute;
+      top: 8px;
+      bottom: 24px;
+      width: 1px;
+      background: var(--accent);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .stocks-scrub-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      margin-top: -5px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 2px solid var(--bg-card);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
     }
   </style>
 </head>
 <body>
-  <div id="app" class="min-h-screen flex flex-col max-w-xl mx-auto">
-    <!-- Top Header -->
-    <header class="px-4 pt-4 pb-3 border-b surface-card flex items-center justify-between sticky top-0 z-30" style="border-top: none; border-left: none; border-right: none;">
+  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 px-4 pt-4 pb-3 flex items-center justify-between backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 84%, transparent);">
       <div>
-        <h1 id="headerTitle" class="text-xl font-bold tracking-tight leading-tight">Cards</h1>
-        <p id="headerSubtitle" class="text-xs muted-text">Local iPhone Card Organizer (0/20 Cards)</p>
+        <h1 id="pageTitle" class="text-2xl font-bold tracking-tight">Log</h1>
+        <p id="pageSubtitle" class="text-xs dime-muted">Budget &amp; Expense Tracker</p>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="text-xs px-2.5 py-1 rounded subtle-box font-semibold">No Payments</span>
-        <button
-          id="quickDarkToggle"
-          type="button"
-          class="text-xs px-2.5 py-1 rounded subtle-box font-semibold cursor-pointer"
-          aria-label="Toggle Theme"
-        >
-          Theme
-        </button>
-      </div>
+      <button id="openAddTxBtn" type="button" class="w-10 h-10 rounded-full text-white font-semibold text-xl flex items-center justify-center shadow cursor-pointer" style="background-color: var(--accent);" aria-label="Add Entry">
+        +
+      </button>
     </header>
 
-    <!-- Status Notice Banner (No alert() or confirm()) -->
-    <div id="noticeBanner" class="hidden mx-4 mt-3 px-3.5 py-2.5 rounded-lg border flex items-center justify-between gap-2 text-sm surface-card">
-      <span id="noticeText"></span>
-      <button id="dismissNoticeBtn" type="button" class="text-xs underline font-semibold shrink-0 cursor-pointer">Close</button>
+    <!-- Inline Notification Banner -->
+    <div id="noticeBar" class="hidden mx-4 mb-3 px-3.5 py-2.5 rounded-xl dime-card flex items-center justify-between gap-2 text-xs">
+      <span id="noticeMessage"></span>
+      <button id="dismissNotice" type="button" class="font-semibold underline cursor-pointer">Dismiss</button>
     </div>
 
-    <!-- Main View Container -->
-    <main id="mainContent" class="flex-1 px-4 pt-4 main-scroll-area"></main>
+    <!-- Main Tab Content -->
+    <main id="tabContent" class="flex-1 px-4 space-y-4"></main>
 
-    <!-- 4-Button Bottom Toolbar -->
-    <nav class="bottom-toolbar" aria-label="Main Navigation">
-      <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 px-2">
-        <button type="button" data-tab="cards" class="nav-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg cursor-pointer transition">
-          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-            <line x1="2" y1="10" x2="22" y2="10"></line>
+    <!-- Bottom Tab Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-lg" style="background-color: color-mix(in srgb, var(--bg-card) 90%, transparent); border-color: var(--border-hairline); padding-bottom: env(safe-area-inset-bottom);">
+      <div class="max-w-md mx-auto grid grid-cols-5 py-1.5 px-0.5">
+        <button type="button" data-tab="log" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <span class="text-xs font-bold">Cards</span>
+          <span class="text-[10px] font-semibold">Log</span>
         </button>
 
-        <button type="button" data-tab="transactions" class="nav-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg cursor-pointer transition">
-          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M8 7h12m0 0-4-4m4 4-4 4"></path>
-            <path d="M16 17H4m0 0 4 4m-4-4 4-4"></path>
+        <button type="button" data-tab="insights" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3v18m4-14v14m4-9v9M7 11v10M3 15v6" />
           </svg>
-          <span class="text-xs font-bold">Transactions</span>
+          <span class="text-[10px] font-semibold">Insights</span>
         </button>
 
-        <button type="button" data-tab="accounts" class="nav-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg cursor-pointer transition">
-          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 18h20M12 3 2 8h20L12 3z"></path>
+        <button type="button" data-tab="owed" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span class="text-xs font-bold">Accounts</span>
+          <span class="text-[10px] font-semibold">Owed</span>
         </button>
 
-        <button type="button" data-tab="settings" class="nav-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg cursor-pointer transition">
-          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <button type="button" data-tab="cash" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 6a2 2 0 012-2h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm10 3a3 3 0 100 6 3 3 0 000-6zm-6 3h.01M18 12h.01" />
           </svg>
-          <span class="text-xs font-bold">Settings</span>
+          <span class="text-[10px] font-semibold">Cash Spends</span>
+        </button>
+
+        <button type="button" data-tab="settings" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[10px] font-semibold">Settings</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- Modal Overlay (Used for Card Details, Add/Edit Card, Confirm Delete) -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modalSheet" class="surface-card w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-5">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border-line);">
-        <h2 id="modalTitle" class="text-lg font-bold">Modal</h2>
-        <button id="closeModalBtn" type="button" class="text-xs px-2.5 py-1 rounded subtle-box font-bold cursor-pointer">Close</button>
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--border-hairline);">
+        <h2 id="modalTitle" class="text-base font-bold">Entry</h2>
+        <button id="closeModalBtn" type="button" class="text-xs font-semibold px-3 py-1 rounded-full dime-subtle cursor-pointer">Close</button>
       </div>
-      <div id="modalBody"></div>
+      <div id="modalContent"></div>
     </div>
   </div>
 
   <script>
     (function () {
-      const MAX_CARDS = 20;
-      const STORAGE_KEY = 'classic_ledger_card_vault_v2';
+      const STORAGE_KEY = 'dime_tracker_original_v1';
 
-      // Built-in vector artwork templates matching the 3 uploaded portrait card designs,
-      // rendered cleanly inside landscape card containers without awkward clipping.
-      const BUILTIN_ARTWORKS = {
-        bob_visa_platinum: {
-          label: 'Template 1: Bank of Baroda Visa Platinum',
-          network: 'Visa',
-          defaultTitle: 'Bank of Baroda Visa Platinum',
-          defaultHolder: 'CARDHOLDER NAME',
-          svg: `
-            <svg viewBox="0 0 500 315" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <pattern id="bobGrid" width="10" height="10" patternUnits="userSpaceOnUse">
-                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#ff8559" stroke-width="0.7" opacity="0.55"/>
-                </pattern>
-                <linearGradient id="bobBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#f2572b"/>
-                  <stop offset="100%" stop-color="#d83e18"/>
-                </linearGradient>
-                <radialGradient id="bobCircle" cx="45%" cy="40%" r="60%">
-                  <stop offset="0%" stop-color="#8b2b18"/>
-                  <stop offset="100%" stop-color="#621b0e"/>
-                </radialGradient>
-              </defs>
-              <rect width="500" height="315" fill="url(#bobBg)"/>
-              <rect width="500" height="315" fill="url(#bobGrid)"/>
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-              <!-- Bank of Baroda emblem & title top-left -->
-              <g transform="translate(22, 18)" fill="#ffffff">
-                <path d="M4 24 C8 12, 18 5, 30 4 C22 10, 17 16, 15 24 Z" opacity="0.9"/>
-                <path d="M10 26 C15 15, 25 9, 36 8 C28 13, 23 19, 21 26 Z"/>
-                <path d="M16 28 C21 18, 30 13, 40 12 C33 17, 29 22, 27 28 Z" opacity="0.8"/>
-                <text x="46" y="15" font-size="11" font-weight="bold">बैंक ऑफ़ बड़ौदा</text>
-                <text x="46" y="28" font-size="14" font-weight="bold">Bank of Baroda</text>
-              </g>
-
-              <!-- EMV Chip & Contactless top-right -->
-              <g transform="translate(325, 20)">
-                <rect x="0" y="0" width="46" height="34" rx="5" fill="#e6be5a" stroke="#9e771e" stroke-width="1.5"/>
-                <line x1="0" y1="11" x2="14" y2="11" stroke="#8a6514" stroke-width="1.2"/>
-                <line x1="0" y1="23" x2="14" y2="23" stroke="#8a6514" stroke-width="1.2"/>
-                <line x1="32" y1="11" x2="46" y2="11" stroke="#8a6514" stroke-width="1.2"/>
-                <line x1="32" y1="23" x2="46" y2="23" stroke="#8a6514" stroke-width="1.2"/>
-                <rect x="14" y="8" width="18" height="18" rx="2" fill="none" stroke="#8a6514" stroke-width="1.2"/>
-                <g transform="translate(64, 4)" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round">
-                  <path d="M4 6 A14 14 0 0 1 4 22"/>
-                  <path d="M10 2 A20 20 0 0 1 10 26"/>
-                  <path d="M16 -2 A26 26 0 0 1 16 30"/>
-                </g>
-              </g>
-
-              <!-- Center maroon lifestyle circle -->
-              <circle cx="250" cy="158" r="88" fill="url(#bobCircle)" opacity="0.95"/>
-              <g fill="#ffffff" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Row 1: Cart, Dining, Plane -->
-                <g transform="translate(184, 102)">
-                  <path d="M2 3 H7 L10 17 H24 L27 7 H9" fill="none" stroke-width="2"/>
-                  <circle cx="12" cy="21" r="1.8"/><circle cx="22" cy="21" r="1.8"/>
-                </g>
-                <g transform="translate(237, 102)">
-                  <circle cx="13" cy="12" r="8" fill="none" stroke-width="2"/>
-                  <circle cx="13" cy="12" r="4" fill="none" stroke-width="1.2"/>
-                  <line x1="2" y1="5" x2="2" y2="19" stroke-width="1.8"/>
-                  <line x1="24" y1="5" x2="24" y2="19" stroke-width="1.8"/>
-                </g>
-                <g transform="translate(288, 103)">
-                  <path d="M3 15 L11 13 L18 4 L21 4 L17 13 L25 12 L28 8 L30 8 L28 15 L30 17 L27 18 L17 17 L11 24 L8 24 L11 17 L4 18 Z"/>
-                </g>
-                <!-- Row 2: Suitcase, Train, Coffee -->
-                <g transform="translate(186, 146)">
-                  <rect x="3" y="7" width="20" height="14" rx="2.5" fill="none" stroke-width="2"/>
-                  <path d="M9 7 V4 H17 V7" fill="none" stroke-width="2"/>
-                </g>
-                <g transform="translate(238, 145)">
-                  <rect x="5" y="3" width="16" height="17" rx="3" fill="none" stroke-width="2"/>
-                  <line x1="5" y1="13" x2="21" y2="13" stroke-width="1.8"/>
-                  <circle cx="9" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>
-                  <line x1="8" y1="23" x2="5" y2="26" stroke-width="1.8"/>
-                  <line x1="18" y1="23" x2="21" y2="26" stroke-width="1.8"/>
-                </g>
-                <g transform="translate(290, 146)">
-                  <rect x="3" y="8" width="16" height="12" rx="2" fill="none" stroke-width="2"/>
-                  <path d="M19 10 H23 A2.5 2.5 0 0 1 23 15 H19" fill="none" stroke-width="1.8"/>
-                  <path d="M8 5 Q10 2 8 0 M13 5 Q15 2 13 0" fill="none" stroke-width="1.5"/>
-                </g>
-                <!-- Row 3: Gift, Shopping Bag, Cart -->
-                <g transform="translate(186, 190)">
-                  <rect x="3" y="9" width="20" height="13" rx="1.5" fill="none" stroke-width="2"/>
-                  <line x1="13" y1="9" x2="13" y2="22" stroke-width="1.8"/>
-                  <line x1="3" y1="14" x2="23" y2="14" stroke-width="1.8"/>
-                </g>
-                <g transform="translate(239, 189)">
-                  <path d="M5 8 H21 L22 22 H4 Z" fill="none" stroke-width="2"/>
-                  <path d="M9 8 V5 A4 4 0 0 1 17 5 V8" fill="none" stroke-width="1.8"/>
-                </g>
-                <g transform="translate(288, 190)">
-                  <path d="M2 3 H7 L10 17 H24 L27 7 H9" fill="none" stroke-width="2"/>
-                  <circle cx="12" cy="21" r="1.8"/><circle cx="22" cy="21" r="1.8"/>
-                </g>
-              </g>
-
-              <!-- Bottom-right VISA Platinum branding -->
-              <g transform="translate(362, 256)" fill="#ffffff">
-                <text x="58" y="24" font-size="24" font-weight="bold" font-style="italic" letter-spacing="1" text-anchor="end">VISA</text>
-                <text x="58" y="37" font-size="13" font-weight="bold" text-anchor="end">Platinum</text>
-              </g>
-            </svg>
-          `
-        },
-        namma_metro_rbl_rupay: {
-          label: 'Template 2: Namma Metro / RBL Bank RuPay Prepaid',
-          network: 'RuPay',
-          defaultTitle: 'Namma Metro RBL RuPay Prepaid',
-          defaultHolder: 'METRO COMMUTER',
-          svg: `
-            <svg viewBox="0 0 500 315" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="metroSky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f3f5f7"/>
-                  <stop offset="68%" stop-color="#e5e8ec"/>
-                  <stop offset="68.5%" stop-color="#c8cdd4"/>
-                  <stop offset="100%" stop-color="#eef1f5"/>
-                </linearGradient>
-              </defs>
-              <rect width="500" height="315" fill="url(#metroSky)"/>
-
-              <!-- Top-left Namma Metro & One Nation One Card -->
-              <g transform="translate(20, 14)">
-                <text x="0" y="13" font-size="10" font-weight="bold" fill="#9c2776">ನಮ್ಮ ಮೆಟ್ರೋ</text>
-                <text x="48" y="22" font-size="16" font-weight="bold" font-style="italic" fill="#c2258a">metro</text>
-                <text x="0" y="46" font-size="10" font-weight="bold" fill="#22252a" letter-spacing="1">ONE NATION ONE CARD</text>
-              </g>
-
-              <!-- Top-right RBL Bank & Contactless -->
-              <g transform="translate(310, 16)">
-                <circle cx="10" cy="11" r="8" fill="none" stroke="#1e408a" stroke-width="4"/>
-                <path d="M18 11 A8 8 0 0 1 10 19" fill="none" stroke="#d92b3a" stroke-width="4"/>
-                <text x="24" y="17" font-size="16" font-weight="bold" fill="#1e408a">RBL</text>
-                <text x="58" y="17" font-size="14" font-weight="bold" fill="#d92b3a">BANK</text>
-                <g transform="translate(76, 26)" fill="none" stroke="#22252a" stroke-width="2.4" stroke-linecap="round">
-                  <path d="M4 5 A12 12 0 0 1 4 19"/>
-                  <path d="M10 1 A18 18 0 0 1 10 23"/>
-                  <path d="M16 -3 A24 24 0 0 1 16 27"/>
-                </g>
-              </g>
-
-              <!-- Monochrome monument & elevated metro track illustration -->
-              <g fill="#5b616a" opacity="0.65">
-                <!-- Dome building silhouette -->
-                <path d="M185 165 V125 H205 V105 C205 92 235 92 235 105 V125 H255 V165 Z"/>
-                <circle cx="220" cy="87" r="4"/>
-                <rect x="130" y="132" width="45" height="33"/>
-                <rect x="265" y="128" width="55" height="37"/>
-                <rect x="355" y="95" width="38" height="75"/>
-                <rect x="405" y="112" width="48" height="58"/>
-              </g>
-
-              <!-- Elevated track & Namma Metro train -->
-              <path d="M0 175 Q240 165 500 135 L500 205 Q240 212 0 218 Z" fill="#9ea5b0"/>
-              <path d="M0 185 Q240 175 500 148" fill="none" stroke="#3b4048" stroke-width="2"/>
-              <path d="M0 200 Q240 190 500 165" fill="none" stroke="#3b4048" stroke-width="2"/>
-
-              <!-- Metro Train body -->
-              <g transform="translate(85, 118)">
-                <rect x="0" y="14" width="125" height="54" rx="10" fill="#ffffff" stroke="#3b4048" stroke-width="2"/>
-                <path d="M0 24 H125 V34 H0 Z" fill="#b81d7a"/>
-                <rect x="14" y="38" width="38" height="16" rx="3" fill="#262a30"/>
-                <rect x="60" y="38" width="22" height="16" rx="2" fill="#d7dce2" stroke="#3b4048" stroke-width="1.2"/>
-                <rect x="88" y="38" width="24" height="16" rx="2" fill="#d7dce2" stroke="#3b4048" stroke-width="1.2"/>
-                <circle cx="24" cy="60" r="3" fill="#ffd166"/>
-                <circle cx="42" cy="60" r="3" fill="#ffd166"/>
-              </g>
-
-              <!-- Bottom-left PLATINUM & EMV Chip -->
-              <text x="20" y="252" font-size="11" font-weight="bold" fill="#22252a" letter-spacing="1.5">PLATINUM</text>
-              <g transform="translate(175, 240)">
-                <rect x="0" y="0" width="44" height="32" rx="5" fill="#d4af55" stroke="#85681d" stroke-width="1.5"/>
-                <line x1="0" y1="11" x2="14" y2="11" stroke="#785c16" stroke-width="1.2"/>
-                <line x1="0" y1="22" x2="14" y2="22" stroke="#785c16" stroke-width="1.2"/>
-                <line x1="30" y1="11" x2="44" y2="11" stroke="#785c16" stroke-width="1.2"/>
-                <line x1="30" y1="22" x2="44" y2="22" stroke="#785c16" stroke-width="1.2"/>
-                <rect x="14" y="7" width="16" height="18" rx="2" fill="none" stroke="#785c16" stroke-width="1.2"/>
-              </g>
-
-              <!-- Bottom-right RuPay PREPAID -->
-              <g transform="translate(345, 246)">
-                <text x="0" y="22" font-size="25" font-weight="bold" font-style="italic" fill="#1e3a8a">RuPay</text>
-                <polygon points="78,5 92,13 78,21" fill="#f37021"/>
-                <polygon points="86,5 100,13 86,21" fill="#009245"/>
-                <text x="2" y="36" font-size="11" font-weight="bold" fill="#22252a" letter-spacing="1.5">PREPAID</text>
-              </g>
-            </svg>
-          `
-        },
-        bharat_yatra_rupay: {
-          label: 'Template 3: Bharat Yatra RuPay Prepaid',
-          network: 'RuPay',
-          defaultTitle: 'Bharat Yatra RuPay Prepaid',
-          defaultHolder: 'YATRA TRAVELER',
-          svg: `
-            <svg viewBox="0 0 500 315" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-              <!-- Multi-band travel illustration matching Bharat Yatra card -->
-              <rect x="0" y="0" width="500" height="72" fill="#a9e6dc"/>
-              <rect x="0" y="72" width="500" height="72" fill="#f9c85b"/>
-              <rect x="0" y="144" width="500" height="74" fill="#f46e54"/>
-              <rect x="0" y="218" width="500" height="62" fill="#25d3b0"/>
-              <rect x="0" y="280" width="500" height="35" fill="#084c46"/>
-
-              <!-- Top-left Bharat Yatra & top-right sun -->
-              <text x="20" y="32" font-size="22" font-weight="bold" fill="#186f65">Bharat<tspan font-weight="normal">Yatra</tspan></text>
-              <g transform="translate(435, 28)">
-                <circle cx="0" cy="0" r="10" fill="#f58b73"/>
-                <g stroke="#f0a84b" stroke-width="1.5">
-                  <line x1="-18" y1="0" x2="-12" y2="0"/><line x1="12" y1="0" x2="18" y2="0"/>
-                  <line x1="0" y1="-18" x2="0" y2="-12"/><line x1="0" y1="12" x2="0" y2="18"/>
-                  <line x1="-12" y1="-12" x2="-8" y2="-8"/><line x1="8" y1="8" x2="12" y2="12"/>
-                  <line x1="12" y1="-12" x2="8" y2="-8"/><line x1="-8" y1="8" x2="-12" y2="12"/>
-                </g>
-              </g>
-
-              <!-- Chip & Contactless right side -->
-              <g transform="translate(310, 56)">
-                <rect x="0" y="0" width="42" height="30" rx="4" fill="#e6a85c" stroke="#8a5a24" stroke-width="1.4"/>
-                <line x1="0" y1="10" x2="13" y2="10" stroke="#8a5a24" stroke-width="1.1"/>
-                <line x1="0" y1="20" x2="13" y2="20" stroke="#8a5a24" stroke-width="1.1"/>
-                <line x1="29" y1="10" x2="42" y2="10" stroke="#8a5a24" stroke-width="1.1"/>
-                <line x1="29" y1="20" x2="42" y2="20" stroke="#8a5a24" stroke-width="1.1"/>
-                <polygon points="56,7 68,14 56,21" fill="#f37021"/>
-                <polygon points="64,7 76,14 64,21" fill="#009245"/>
-                <g transform="translate(84, 0)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round">
-                  <path d="M3 6 A11 11 0 0 1 3 22"/>
-                  <path d="M9 2 A17 17 0 0 1 9 26"/>
-                  <path d="M15 -2 A23 23 0 0 1 15 30"/>
-                </g>
-              </g>
-
-              <!-- Band 2: Temple Gopuram & Bus -->
-              <polygon points="95,144 108,82 142,82 155,144" fill="#008b6e"/>
-              <rect x="115" y="114" width="20" height="30" fill="#084c46"/>
-              <g transform="translate(225, 106)">
-                <rect x="0" y="0" width="125" height="32" rx="6" fill="#ffffff"/>
-                <rect x="8" y="6" width="88" height="11" rx="2" fill="#18b89a"/>
-                <circle cx="24" cy="32" r="6" fill="#084c46"/><circle cx="24" cy="32" r="2.5" fill="#ffffff"/>
-                <circle cx="102" cy="32" r="6" fill="#084c46"/><circle cx="102" cy="32" r="2.5" fill="#ffffff"/>
-              </g>
-
-              <!-- Band 3: Dome monument, Arch & Train -->
-              <g transform="translate(75, 156)" fill="#f9d06b">
-                <path d="M20 62 V34 C20 14 52 14 52 34 V62 Z"/>
-                <rect x="4" y="28" width="8" height="34"/><rect x="60" y="28" width="8" height="34"/>
-              </g>
-              <g transform="translate(335, 152)" fill="#008b6e">
-                <rect x="0" y="10" width="68" height="56"/>
-                <path d="M20 66 V36 A14 14 0 0 1 48 36 V66 Z" fill="#f46e54"/>
-              </g>
-              <g transform="translate(290, 188)">
-                <rect x="0" y="0" width="210" height="24" rx="4" fill="#ffffff"/>
-                <rect x="12" y="5" width="24" height="10" fill="#25d3b0"/>
-                <rect x="44" y="5" width="24" height="10" fill="#25d3b0"/>
-                <rect x="76" y="5" width="24" height="10" fill="#25d3b0"/>
-                <rect x="114" y="5" width="24" height="10" fill="#25d3b0"/>
-                <rect x="146" y="5" width="24" height="10" fill="#25d3b0"/>
-              </g>
-
-              <!-- Band 4: Gateway arch, minaret & train -->
-              <g transform="translate(42, 224)" fill="#e46652">
-                <rect x="0" y="10" width="76" height="52"/>
-                <path d="M24 62 V36 A14 14 0 0 1 52 36 V62 Z" fill="#25d3b0"/>
-              </g>
-              <g transform="translate(385, 220)" fill="#e3a857">
-                <rect x="10" y="10" width="12" height="56"/>
-                <path d="M36 66 V42 C36 28 66 28 66 42 V66 Z"/>
-              </g>
-              <g transform="translate(155, 248)">
-                <path d="M0 12 Q16 0 36 0 H185 V28 H10 Q0 28 0 12 Z" fill="#ffffff"/>
-                <rect x="44" y="6" width="26" height="11" rx="2" fill="#25d3b0"/>
-                <rect x="78" y="6" width="26" height="11" rx="2" fill="#25d3b0"/>
-                <rect x="112" y="6" width="26" height="11" rx="2" fill="#25d3b0"/>
-                <rect x="146" y="6" width="26" height="11" rx="2" fill="#25d3b0"/>
-              </g>
-
-              <!-- Bottom bar text: PREPAID & RuPay -->
-              <text x="20" y="302" font-size="14" font-weight="bold" font-style="italic" fill="#9be7d8" letter-spacing="1.5">PREPAID</text>
-              <g transform="translate(345, 282)">
-                <text x="0" y="22" font-size="25" font-weight="bold" font-style="italic" fill="#ffffff">RuPay</text>
-                <polygon points="78,5 92,13 78,21" fill="#f37021"/>
-                <polygon points="86,5 100,13 86,21" fill="#009245"/>
-              </g>
-            </svg>
-          `
-        }
-      };
-
-      function createDefaultState() {
+      function defaultData() {
         return {
-          activeTab: 'cards',
+          activeTab: 'log',
           darkMode: false,
           currency: '₹',
-          maskSensitiveDefault: true,
-          cards: [
-            {
-              id: 'card_tpl_1',
-              title: 'Bank of Baroda Visa Platinum',
-              bankName: 'Bank of Baroda',
-              network: 'Visa',
-              cardNumber: '4532 8910 3412 1024',
-              holderName: 'CARDHOLDER NAME',
-              expiry: '08/29',
-              cvv: '742',
-              notes: 'Editable starter card template (portrait artwork rendered in landscape).',
-              templateId: 'bob_visa_platinum',
-              customPhoto: '',
-              landscapeMode: 'cover',
-              rotation: 0
-            },
-            {
-              id: 'card_tpl_2',
-              title: 'Namma Metro RBL RuPay Prepaid',
-              bankName: 'RBL Bank / Namma Metro',
-              network: 'RuPay',
-              cardNumber: '6070 4412 8821 2048',
-              holderName: 'METRO COMMUTER',
-              expiry: '12/30',
-              cvv: '918',
-              notes: 'Clean image layout without text stamped over the artwork (editable).',
-              templateId: 'namma_metro_rbl_rupay',
-              customPhoto: '',
-              landscapeMode: 'cover',
-              rotation: 0
-            },
-            {
-              id: 'card_tpl_3',
-              title: 'Bharat Yatra RuPay Prepaid',
-              bankName: 'Bharat Yatra',
-              network: 'RuPay',
-              cardNumber: '6521 7730 9945 3096',
-              holderName: 'YATRA TRAVELER',
-              expiry: '05/28',
-              cvv: '506',
-              notes: 'Travel & prepaid card template (editable).',
-              templateId: 'bharat_yatra_rupay',
-              customPhoto: '',
-              landscapeMode: 'cover',
-              rotation: 0
-            }
-          ],
+          appIconStyle: 'rupee_dark',
+          profile: {
+            photo: '',
+            name: '',
+            email: '',
+            phone: ''
+          },
+          insightsRange: 'month',
+          filterType: 'all',
+          search: '',
+          owedList: [],
           accounts: [
-            { id: 'acc_1', name: 'Primary Savings', type: 'Savings', balance: 15000 },
-            { id: 'acc_2', name: 'Metro & Travel Wallet', type: 'Prepaid / Wallet', balance: 2500 },
-            { id: 'acc_3', name: 'Cash on Hand', type: 'Cash', balance: 1200 }
+            { id: 'acc_checking', name: 'Checking', balance: 0 },
+            { id: 'acc_cash', name: 'Cash Wallet', balance: 0 },
+            { id: 'acc_savings', name: 'Savings', balance: 0 }
           ],
           categories: {
-            income: ['Allowance', 'Salary', 'Refund', 'Gift', 'Other Income'],
-            expense: ['Food & Dining', 'Transit & Metro', 'Shopping', 'Studies', 'Bills', 'Other Expense']
+            expense: ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills', 'Entertainment'],
+            income: ['Salary', 'Freelance', 'Allowance', 'Refund', 'Gift']
           },
-          transactions: [
-            {
-              id: 'tx_1',
-              type: 'expense',
-              title: 'Namma Metro Ride',
-              amount: 45,
-              category: 'Transit & Metro',
-              accountId: 'acc_2',
-              date: '2026-12-14',
-              note: 'Manual entry example'
-            },
-            {
-              id: 'tx_2',
-              type: 'income',
-              title: 'Monthly Study Stipend',
-              amount: 3000,
-              category: 'Allowance',
-              accountId: 'acc_1',
-              date: '2026-12-10',
-              note: 'Manual entry example'
-            }
+          budgets: {
+            'Food & Dining': 4000,
+            'Groceries': 5000,
+            'Transport': 2000,
+            'Shopping': 3000
+          },
+          goals: [
+            { id: 'goal_1', name: 'Emergency Fund', saved: 25000, target: 60000 },
+            { id: 'goal_2', name: 'New Headphones', saved: 4500, target: 12000 }
           ],
-          txFilter: 'all',
-          txSearch: ''
+          debts: [
+            { id: 'debt_1', name: 'Study Loan', remaining: 18000, total: 30000 }
+          ],
+          transactions: []
         };
       }
 
@@ -568,1125 +269,128 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
+          if (!raw) return defaultData();
           const parsed = JSON.parse(raw);
-          const def = createDefaultState();
+          const def = defaultData();
           return {
             ...def,
             ...parsed,
-            maskSensitiveDefault: false,
-            categories: {
-              income: Array.isArray(parsed.categories?.income) ? parsed.categories.income : def.categories.income,
-              expense: Array.isArray(parsed.categories?.expense) ? parsed.categories.expense : def.categories.expense
+            activeTab: ['log', 'insights', 'owed', 'cash', 'settings'].includes(parsed.activeTab)
+              ? parsed.activeTab
+              : (parsed.activeTab === 'plan' ? 'cash' : 'log'),
+            appIconStyle: ['rupee_dark', 'blue_pulse', 'emerald_vault'].includes(parsed.appIconStyle) ? parsed.appIconStyle : 'rupee_dark',
+            profile: {
+              photo: typeof parsed.profile?.photo === 'string' ? parsed.profile.photo : '',
+              name: typeof parsed.profile?.name === 'string' ? parsed.profile.name : '',
+              email: typeof parsed.profile?.email === 'string' ? parsed.profile.email : '',
+              phone: typeof parsed.profile?.phone === 'string' ? parsed.profile.phone : ''
             },
-            cards: Array.isArray(parsed.cards) ? parsed.cards.slice(0, MAX_CARDS) : def.cards,
+            owedList: Array.isArray(parsed.owedList) ? parsed.owedList : [],
+            categories: {
+              expense: Array.isArray(parsed.categories?.expense) ? parsed.categories.expense : def.categories.expense,
+              income: Array.isArray(parsed.categories?.income) ? parsed.categories.income : def.categories.income
+            },
+            budgets: typeof parsed.budgets === 'object' && parsed.budgets ? parsed.budgets : def.budgets,
+            goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
+            debts: Array.isArray(parsed.debts) ? parsed.debts : def.debts,
             accounts: Array.isArray(parsed.accounts) ? parsed.accounts : def.accounts,
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
           };
-        } catch (err) {
-          return createDefaultState();
+        } catch {
+          return defaultData();
         }
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showNotice('Storage limit reached. Try removing large card photos or exporting a backup.');
+        } catch {
+          showNotice('Could not save changes to local storage.');
         }
       }
 
       function showNotice(msg) {
-        const banner = document.getElementById('noticeBanner');
-        const text = document.getElementById('noticeText');
-        text.textContent = msg;
-        banner.classList.remove('hidden');
+        const bar = document.getElementById('noticeBar');
+        document.getElementById('noticeMessage').textContent = msg;
+        bar.classList.remove('hidden');
       }
 
-      document.getElementById('dismissNoticeBtn').addEventListener('click', () => {
-        document.getElementById('noticeBanner').classList.add('hidden');
+      document.getElementById('dismissNotice').addEventListener('click', () => {
+        document.getElementById('noticeBar').classList.add('hidden');
       });
 
-      function applyTheme() {
-        document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
-      }
-
-      document.getElementById('quickDarkToggle').addEventListener('click', () => {
-        state.darkMode = !state.darkMode;
-        applyTheme();
-        saveState();
-      });
-
-      // Compress uploaded portrait or landscape photo so it fits cleanly in localStorage
-      function compressPhotoToLandscapeDataUrl(file, callback) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const canvas = document.createElement('canvas');
-            const targetW = 640;
-            const targetH = 404;
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#1b1917';
-            ctx.fillRect(0, 0, targetW, targetH);
-
-            // Draw image scaled to fill landscape canvas cleanly
-            const scale = Math.max(targetW / img.width, targetH / img.height);
-            const drawW = img.width * scale;
-            const drawH = img.height * scale;
-            const dx = (targetW - drawW) / 2;
-            const dy = (targetH - drawH) / 2;
-            ctx.drawImage(img, dx, dy, drawW, drawH);
-
-            callback(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function formatMoney(amount) {
-        const num = Number(amount) || 0;
-        const absVal = Math.abs(num).toLocaleString('en-IN', {
-          minimumFractionDigits: 2,
+      function formatMoney(val) {
+        const num = Number(val || 0);
+        const abs = Math.abs(num);
+        const str = abs.toLocaleString('en-IN', {
+          minimumFractionDigits: Number.isInteger(abs) ? 0 : 2,
           maximumFractionDigits: 2
         });
-        return `${num < 0 ? '-' : ''}${state.currency}${absVal}`;
+        return `${num < 0 ? '-' : ''}${state.currency}${str}`;
       }
 
-      // Render a card inside a LANDSCAPE frame, even when source art is portrait
-      function renderLandscapeCardVisual(card, revealSecret = false) {
-        const mode = card.landscapeMode || 'cover';
-        const rot = Number(card.rotation) || 0;
-        const transformStyle = `transform: rotate(${rot}deg);`;
-        const isCleanSecondTemplate = !card.customPhoto && card.templateId === 'namma_metro_rbl_rupay';
+      function todayDDMMYYYY() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = String(now.getFullYear());
+        return `${dd}/${mm}/${yyyy}`;
+      }
 
-        let mediaHtml = '';
-        if (card.customPhoto) {
-          const fitClass = mode === 'contain' ? 'object-contain bg-stone-900' : 'object-cover';
-          mediaHtml = `<img src="${card.customPhoto}" alt="${escapeHtml(card.title)}" class="w-full h-full ${fitClass}" style="${transformStyle}" />`;
-        } else {
-          const tpl = BUILTIN_ARTWORKS[card.templateId] || BUILTIN_ARTWORKS.bob_visa_platinum;
-          const svgClass = mode === 'contain' ? 'w-full h-full p-1 bg-stone-900' : 'w-full h-full';
-          mediaHtml = `<div class="${svgClass} flex items-center justify-center" style="${transformStyle}">${tpl.svg}</div>`;
+      function parseDDMMYYYYToISO(input) {
+        const raw = String(input || '').trim();
+        const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
+        if (!match) return null;
+        const dd = Number(match[1]);
+        const mm = Number(match[2]);
+        const yyyy = Number(match[3]);
+        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+        const test = new Date(Date.UTC(yyyy, mm - 1, dd));
+        if (
+          test.getUTCFullYear() !== yyyy ||
+          test.getUTCMonth() !== mm - 1 ||
+          test.getUTCDate() !== dd
+        ) {
+          return null;
         }
+        return `${String(yyyy).padStart(4, '0')}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+      }
 
-        const displayNumber = card.cardNumber || '4532 8910 3412 1024';
+      function formatISODateToDDMMYYYY(isoDate) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoDate || '').trim());
+        if (!match) return String(isoDate || '');
+        return `${match[3]}/${match[2]}/${match[1]}`;
+      }
 
-        // Keep the second card's image clean without overlaid text details
-        if (isCleanSecondTemplate && !revealSecret) {
-          return `
-            <div class="landscape-card-frame select-none">
-              ${mediaHtml}
-            </div>
-          `;
+      function applyTheme() {
+        document.body.classList.toggle('dark', Boolean(state.darkMode));
+      }
+
+      function getAppIconSvgDataUri(styleKey) {
+        if (styleKey === 'blue_pulse') {
+          return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230a84ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%230b1220'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='110' font-weight='bold' fill='url(%23bGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
         }
-
-        const useLightInk = !card.customPhoto && card.templateId === 'bharat_yatra_rupay';
-        const isBobVisaCard = !card.customPhoto && card.templateId === 'bob_visa_platinum';
-        const inkColor = useLightInk ? '#103b36' : '#ffffff';
-        const textShadow = useLightInk
-          ? '0 1px 2px rgba(255,255,255,0.8)'
-          : '0 1px 3px rgba(0,0,0,0.88)';
-
-        return `
-          <div class="landscape-card-frame select-none">
-            ${mediaHtml}
-            <div style="position:absolute; inset:0; padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; color:${inkColor}; text-shadow:${textShadow}; pointer-events:none;">
-              <div style="display:flex; justify-content:flex-end; align-items:flex-start; min-height:14px;">
-                ${isBobVisaCard ? `
-                  <div style="text-align:right; line-height:1.05; background:transparent;">
-                    <div style="font-size:16px; font-weight:bold; font-style:italic; letter-spacing:0.06em;">VISA</div>
-                    <div style="font-size:9px; font-weight:bold;">Platinum</div>
-                  </div>
-                ` : ''}
-              </div>
-
-              <div style="background:transparent;">
-                <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:5px; max-width:74%;">
-                  <div style="font-size:14px; font-weight:bold; letter-spacing:0.08em; background:transparent; white-space:nowrap;" class="tabular-nums">
-                    ${escapeHtml(displayNumber)}
-                  </div>
-                  <div style="display:inline-flex; align-items:baseline; gap:4px; flex-shrink:0; background:transparent;">
-                    <span style="font-size:8px; font-weight:bold; letter-spacing:0.05em; text-transform:uppercase;">VALID THRU</span>
-                    <span style="font-size:11px; font-weight:bold;" class="tabular-nums">${escapeHtml(card.expiry || 'MM/YY')}</span>
-                  </div>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; font-size:12px; background:transparent;">
-                  <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68%; background:transparent;">
-                    <div style="font-size:8px; opacity:0.92; text-transform:uppercase; letter-spacing:0.04em;">Cardholder</div>
-                    <div style="font-weight:bold; letter-spacing:0.04em;">${escapeHtml(card.holderName || 'CARDHOLDER NAME')}</div>
-                  </div>
-                  ${revealSecret ? `
-                    <div style="text-align:right; flex-shrink:0; margin-right:92px; background:transparent;">
-                      <div style="font-size:8px; opacity:0.92; text-transform:uppercase;">CVV</div>
-                      <div style="font-weight:bold;" class="tabular-nums">${escapeHtml(card.cvv || '•••')}</div>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      function maskCardNumber(numStr) {
-        return String(numStr || '').trim() || '4532 8910 3412 1024';
-      }
-
-      // Navigation & Tab Rendering
-      function setActiveTab(tab) {
-        state.activeTab = tab;
-        saveState();
-        updateToolbarStyles();
-        renderCurrentTab();
-      }
-
-      function updateToolbarStyles() {
-        document.querySelectorAll('.nav-tab').forEach((btn) => {
-          const isActive = btn.dataset.tab === state.activeTab;
-          btn.style.backgroundColor = isActive ? 'var(--bg-subtle)' : 'transparent';
-          btn.style.color = isActive ? 'var(--accent-primary)' : 'var(--text-muted)';
-        });
-
-        const titleEl = document.getElementById('headerTitle');
-        const subEl = document.getElementById('headerSubtitle');
-        if (state.activeTab === 'cards') {
-          titleEl.textContent = 'Cards';
-          subEl.textContent = `Landscape Card Vault (${state.cards.length}/${MAX_CARDS} Cards)`;
-        } else if (state.activeTab === 'transactions') {
-          titleEl.textContent = 'Transactions';
-          subEl.textContent = 'Manual Income & Expense History';
-        } else if (state.activeTab === 'accounts') {
-          titleEl.textContent = 'Accounts';
-          subEl.textContent = 'Manage Accounts & Balances';
-        } else if (state.activeTab === 'settings') {
-          titleEl.textContent = 'Settings';
-          subEl.textContent = 'Categories, Currency & Backup';
+        if (styleKey === 'emerald_vault') {
+          return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='eGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236ee7b7'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23071912'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='110' font-weight='bold' fill='url(%23eGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
         }
+        return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='rupeeGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e5e7eb'/%3E%3Cstop offset='100%25' stop-color='%239ca3af'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='112' font-weight='bold' fill='url(%23rupeeGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
       }
 
-      document.querySelectorAll('.nav-tab').forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
-      });
-
-      function renderCurrentTab() {
-        const container = document.getElementById('mainContent');
-        if (state.activeTab === 'cards') {
-          renderCardsTab(container);
-        } else if (state.activeTab === 'transactions') {
-          renderTransactionsTab(container);
-        } else if (state.activeTab === 'accounts') {
-          renderAccountsTab(container);
-        } else if (state.activeTab === 'settings') {
-          renderSettingsTab(container);
-        }
+      function applyAppIcon() {
+        const uri = getAppIconSvgDataUri(state.appIconStyle || 'rupee_dark');
+        const link = document.querySelector('link[rel="apple-touch-icon"]');
+        if (link) link.setAttribute('href', uri);
       }
 
-      // 1. CARDS TAB (Up to 20 cards, one at a time add, tap card for details & edit/delete)
-      function renderCardsTab(container) {
-        const remaining = MAX_CARDS - state.cards.length;
-        container.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <p class="text-sm font-bold">Stored Cards (${state.cards.length} of ${MAX_CARDS})</p>
-              <p class="text-xs muted-text">Tap any landscape card to inspect, edit template/photo, or remove.</p>
-            </div>
-            <button
-              id="openAddCardBtn"
-              type="button"
-              ${remaining <= 0 ? 'disabled' : ''}
-              class="px-3.5 py-2 rounded-lg text-xs font-bold text-white cursor-pointer disabled:opacity-40"
-              style="background-color: var(--accent-primary);"
-            >
-              ${remaining > 0 ? '+ Add One Card' : 'Limit 20/20'}
-            </button>
-          </div>
-
-          <div id="cardsStack" class="space-y-4">
-            ${state.cards.map((card, idx) => `
-              <div class="surface-card rounded-xl p-3">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold muted-text">#${idx + 1} &bull; ${escapeHtml(card.title)}</span>
-                  <button
-                    type="button"
-                    data-edit-card="${card.id}"
-                    class="text-xs underline font-bold cursor-pointer"
-                    style="color: var(--accent-primary);"
-                  >
-                    Edit
-                  </button>
-                </div>
-                <div data-view-card="${card.id}" class="cursor-pointer">
-                  ${renderLandscapeCardVisual(card, false)}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-
-        document.getElementById('openAddCardBtn')?.addEventListener('click', () => openCardEditorModal(null));
-
-        container.querySelectorAll('[data-view-card]').forEach((el) => {
-          el.addEventListener('click', () => openCardDetailModal(el.dataset.viewCard));
-        });
-
-        container.querySelectorAll('[data-edit-card]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openCardEditorModal(btn.dataset.editCard);
-          });
-        });
-      }
-
-      function openCardDetailModal(cardId) {
-        const card = state.cards.find((c) => c.id === cardId);
-        if (!card) return;
-        let showFull = true;
-
-        function paintDetail() {
-          openModal(`Card Details: ${card.title}`, `
-            <div class="space-y-4">
-              ${renderLandscapeCardVisual(card, showFull)}
-
-              <div class="flex items-center justify-between gap-2">
-                <button id="toggleRevealCardBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg subtle-box font-bold cursor-pointer">
-                  ${showFull ? 'Hide CVV' : 'Show CVV'}
-                </button>
-                <div class="flex items-center gap-2">
-                  <button id="detailEditBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg text-white font-bold cursor-pointer" style="background-color: var(--accent-primary);">
-                    Edit Card &amp; Template
-                  </button>
-                  <button id="detailDeleteBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg text-white font-bold cursor-pointer" style="background-color: var(--accent-expense);">
-                    Delete
-                  </button>
-                </div>
-              </div>
-
-              <div class="subtle-box rounded-xl p-3 space-y-2 text-sm">
-                <div class="flex justify-between"><span class="muted-text">Card Name:</span><strong>${escapeHtml(card.title)}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Issuer / Bank:</span><strong>${escapeHtml(card.bankName || '-')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Network:</span><strong>${escapeHtml(card.network || '-')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Card Number:</span><strong class="tabular-nums">${escapeHtml(card.cardNumber || '-')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Cardholder:</span><strong>${escapeHtml(card.holderName || '-')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Valid Thru:</span><strong class="tabular-nums">${escapeHtml(card.expiry || '-')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">CVV / Security Code:</span><strong class="tabular-nums">${escapeHtml(showFull ? (card.cvv || '-') : '•••')}</strong></div>
-                <div class="flex justify-between"><span class="muted-text">Landscape Layout:</span><strong>${escapeHtml(card.landscapeMode || 'cover')} (${Number(card.rotation) || 0}°)</strong></div>
-                <div class="pt-1 border-t" style="border-color: var(--border-line);">
-                  <div class="text-xs muted-text mb-0.5">Notes:</div>
-                  <div>${escapeHtml(card.notes || 'No notes added.')}</div>
-                </div>
-              </div>
-            </div>
-          `);
-
-          document.getElementById('toggleRevealCardBtn').addEventListener('click', () => {
-            showFull = !showFull;
-            paintDetail();
-          });
-          document.getElementById('detailEditBtn').addEventListener('click', () => {
-            closeModal();
-            openCardEditorModal(card.id);
-          });
-          document.getElementById('detailDeleteBtn').addEventListener('click', () => {
-            state.cards = state.cards.filter((c) => c.id !== card.id);
-            saveState();
-            closeModal();
-            updateToolbarStyles();
-            renderCurrentTab();
-            showNotice(`Removed "${card.title}".`);
-          });
-        }
-
-        paintDetail();
-      }
-
-      // Add or Edit Card Modal (supports editing any starter template, picking a template, uploading photo, landscape fit & rotation)
-      function openCardEditorModal(existingId) {
-        if (!existingId && state.cards.length >= MAX_CARDS) {
-          showNotice(`You already have ${MAX_CARDS} cards (maximum allowed).`);
-          return;
-        }
-
-        const existing = existingId ? state.cards.find((c) => c.id === existingId) : null;
-        const draft = existing
-          ? { ...existing }
-          : {
-              id: 'card_' + Date.now(),
-              title: '',
-              bankName: '',
-              network: 'Visa',
-              cardNumber: '',
-              holderName: '',
-              expiry: '',
-              cvv: '',
-              notes: '',
-              templateId: 'bob_visa_platinum',
-              customPhoto: '',
-              landscapeMode: 'cover',
-              rotation: 0
-            };
-
-        function paintEditor() {
-          openModal(existing ? 'Edit Card & Template' : 'Add One Card', `
-            <form id="cardEditorForm" class="space-y-3 text-sm">
-              <div>
-                <label class="block text-xs font-bold mb-1">Landscape Preview</label>
-                ${renderLandscapeCardVisual(draft, true)}
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Card Template</label>
-                  <select id="draftTemplate" class="w-full px-3 py-2 rounded-lg subtle-box">
-                    <option value="bob_visa_platinum" ${draft.templateId === 'bob_visa_platinum' ? 'selected' : ''}>1. Bank of Baroda Visa Platinum</option>
-                    <option value="namma_metro_rbl_rupay" ${draft.templateId === 'namma_metro_rbl_rupay' ? 'selected' : ''}>2. Namma Metro RBL RuPay Prepaid</option>
-                    <option value="bharat_yatra_rupay" ${draft.templateId === 'bharat_yatra_rupay' ? 'selected' : ''}>3. Bharat Yatra RuPay Prepaid</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold mb-1">Network</label>
-                  <select id="draftNetwork" class="w-full px-3 py-2 rounded-lg subtle-box">
-                    <option value="Visa" ${draft.network === 'Visa' ? 'selected' : ''}>Visa</option>
-                    <option value="RuPay" ${draft.network === 'RuPay' ? 'selected' : ''}>RuPay</option>
-                    <option value="Prepaid" ${draft.network === 'Prepaid' ? 'selected' : ''}>Prepaid</option>
-                    <option value="Other" ${draft.network === 'Other' ? 'selected' : ''}>Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Upload Custom Photo (Portrait or Landscape)</label>
-                  <input id="draftPhotoInput" type="file" accept="image/*" class="w-full text-xs subtle-box rounded-lg p-1.5" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-xs font-bold mb-1">Landscape Fit</label>
-                    <select id="draftFit" class="w-full px-2 py-2 rounded-lg subtle-box text-xs">
-                      <option value="cover" ${draft.landscapeMode === 'cover' ? 'selected' : ''}>Fill Landscape</option>
-                      <option value="contain" ${draft.landscapeMode === 'contain' ? 'selected' : ''}>Fit Full Art</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold mb-1">Rotate Art</label>
-                    <select id="draftRotation" class="w-full px-2 py-2 rounded-lg subtle-box text-xs">
-                      <option value="0" ${Number(draft.rotation) === 0 ? 'selected' : ''}>0°</option>
-                      <option value="90" ${Number(draft.rotation) === 90 ? 'selected' : ''}>90°</option>
-                      <option value="180" ${Number(draft.rotation) === 180 ? 'selected' : ''}>180°</option>
-                      <option value="270" ${Number(draft.rotation) === 270 ? 'selected' : ''}>270°</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              ${draft.customPhoto ? `
-                <button id="clearCustomPhotoBtn" type="button" class="text-xs underline font-bold cursor-pointer" style="color: var(--accent-expense);">
-                  Remove Uploaded Photo &amp; Use Selected Template
-                </button>
-              ` : ''}
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Card Title</label>
-                  <input id="draftTitle" type="text" value="${escapeHtml(draft.title)}" placeholder="e.g., Bank of Baroda Visa Platinum" class="w-full px-3 py-2 rounded-lg subtle-box" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold mb-1">Bank / Issuer Name</label>
-                  <input id="draftBank" type="text" value="${escapeHtml(draft.bankName)}" placeholder="e.g., Bank of Baroda" class="w-full px-3 py-2 rounded-lg subtle-box" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Card Number</label>
-                  <input id="draftNumber" type="text" value="${escapeHtml(draft.cardNumber)}" placeholder="4532 •••• •••• 1024" class="w-full px-3 py-2 rounded-lg subtle-box tabular-nums" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold mb-1">Cardholder Name</label>
-                  <input id="draftHolder" type="text" value="${escapeHtml(draft.holderName)}" placeholder="CARDHOLDER NAME" class="w-full px-3 py-2 rounded-lg subtle-box" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Expiry (MM/YY)</label>
-                  <input id="draftExpiry" type="text" value="${escapeHtml(draft.expiry)}" placeholder="08/29" class="w-full px-3 py-2 rounded-lg subtle-box tabular-nums" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold mb-1">CVV / Code</label>
-                  <input id="draftCvv" type="text" value="${escapeHtml(draft.cvv)}" placeholder="•••" class="w-full px-3 py-2 rounded-lg subtle-box tabular-nums" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold mb-1">Notes</label>
-                <input id="draftNotes" type="text" value="${escapeHtml(draft.notes)}" placeholder="Optional note about this card" class="w-full px-3 py-2 rounded-lg subtle-box" />
-              </div>
-
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" id="cancelCardEditBtn" class="px-4 py-2 rounded-lg subtle-box font-bold text-xs cursor-pointer">Cancel</button>
-                <button type="submit" class="px-4 py-2 rounded-lg text-white font-bold text-xs cursor-pointer" style="background-color: var(--accent-primary);">
-                  Save Card
-                </button>
-              </div>
-            </form>
-          `);
-
-          function syncDraftFromInputs() {
-            draft.templateId = document.getElementById('draftTemplate').value;
-            draft.network = document.getElementById('draftNetwork').value;
-            draft.landscapeMode = document.getElementById('draftFit').value;
-            draft.rotation = Number(document.getElementById('draftRotation').value) || 0;
-            draft.title = document.getElementById('draftTitle').value;
-            draft.bankName = document.getElementById('draftBank').value;
-            draft.cardNumber = document.getElementById('draftNumber').value;
-            draft.holderName = document.getElementById('draftHolder').value;
-            draft.expiry = document.getElementById('draftExpiry').value;
-            draft.cvv = document.getElementById('draftCvv').value;
-            draft.notes = document.getElementById('draftNotes').value;
-          }
-
-          document.getElementById('draftTemplate').addEventListener('change', (e) => {
-            syncDraftFromInputs();
-            const tpl = BUILTIN_ARTWORKS[e.target.value];
-            if (tpl && !existing && !draft.title.trim()) {
-              draft.title = tpl.defaultTitle;
-              draft.holderName = tpl.defaultHolder;
-              draft.network = tpl.network;
-            }
-            paintEditor();
-          });
-
-          ['draftNetwork', 'draftFit', 'draftRotation', 'draftTitle', 'draftBank', 'draftNumber', 'draftHolder', 'draftExpiry', 'draftCvv', 'draftNotes'].forEach((id) => {
-            const el = document.getElementById(id);
-            el.addEventListener('input', () => {
-              syncDraftFromInputs();
-            });
-            el.addEventListener('change', () => {
-              syncDraftFromInputs();
-              paintEditor();
-            });
-          });
-
-          document.getElementById('draftPhotoInput').addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            syncDraftFromInputs();
-            compressPhotoToLandscapeDataUrl(file, (dataUrl) => {
-              draft.customPhoto = dataUrl;
-              paintEditor();
-            });
-          });
-
-          document.getElementById('clearCustomPhotoBtn')?.addEventListener('click', () => {
-            syncDraftFromInputs();
-            draft.customPhoto = '';
-            paintEditor();
-          });
-
-          document.getElementById('cancelCardEditBtn').addEventListener('click', closeModal);
-
-          document.getElementById('cardEditorForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            syncDraftFromInputs();
-            if (!draft.title.trim()) {
-              draft.title = BUILTIN_ARTWORKS[draft.templateId]?.defaultTitle || 'Custom Card';
-            }
-            if (existing) {
-              state.cards = state.cards.map((c) => (c.id === draft.id ? { ...draft } : c));
-            } else {
-              state.cards.push({ ...draft });
-            }
-            saveState();
-            closeModal();
-            updateToolbarStyles();
-            renderCurrentTab();
-            showNotice(`Saved "${draft.title}".`);
-          });
-        }
-
-        paintEditor();
-      }
-
-      // 2. TRANSACTIONS TAB (Manual income/expense history + custom categories)
-      function renderTransactionsTab(container) {
-        // Sort transactions chronologically so running/calculated balance reflects credit & debit history
-        const chronologicalTx = [...state.transactions].sort((a, b) => {
-          const da = new Date(a.date || 0).getTime();
-          const db = new Date(b.date || 0).getTime();
-          if (da !== db) return da - db;
-          return String(a.id || '').localeCompare(String(b.id || ''));
-        });
-
-        const incomeTotal = state.transactions
-          .filter((t) => t.type === 'income')
-          .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        const expenseTotal = state.transactions
-          .filter((t) => t.type === 'expense')
-          .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        const calculatedBalance = chronologicalTx.reduce((bal, tx) => {
-          const amt = Number(tx.amount || 0);
-          return tx.type === 'income' ? bal + amt : bal - amt;
-        }, 0);
-
-        const filteredTx = state.transactions.filter((tx) => {
-          const matchesType = state.txFilter === 'all' || tx.type === state.txFilter;
-          const q = state.txSearch.trim().toLowerCase();
-          const matchesQuery =
-            !q ||
-            String(tx.title || '').toLowerCase().includes(q) ||
-            String(tx.category || '').toLowerCase().includes(q) ||
-            String(tx.note || '').toLowerCase().includes(q);
-          return matchesType && matchesQuery;
-        });
-
-        const defaultExpenseCats = state.categories.expense.length ? state.categories.expense : ['General'];
-        const defaultIncomeCats = state.categories.income.length ? state.categories.income : ['General'];
-
-        container.innerHTML = `
-          <!-- Summary Strip -->
-          <div class="grid grid-cols-3 gap-2 mb-4">
-            <div class="surface-card rounded-xl p-2.5">
-              <div class="text-xs muted-text">Credit</div>
-              <div class="text-sm font-bold tabular-nums" style="color: var(--accent-income);">${formatMoney(incomeTotal)}</div>
-            </div>
-            <div class="surface-card rounded-xl p-2.5">
-              <div class="text-xs muted-text">Debit</div>
-              <div class="text-sm font-bold tabular-nums" style="color: var(--accent-expense);">${formatMoney(expenseTotal)}</div>
-            </div>
-            <div class="surface-card rounded-xl p-2.5">
-              <div class="text-xs muted-text">Balance</div>
-              <div class="text-sm font-bold tabular-nums">${formatMoney(calculatedBalance)}</div>
-            </div>
-          </div>
-
-          <!-- Add Manual Transaction Form -->
-          <form id="txForm" class="surface-card rounded-xl p-3.5 mb-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold">Add Manual Transaction</h2>
-              <button type="button" id="quickAddCatBtn" class="text-xs underline font-bold cursor-pointer" style="color: var(--accent-primary);">
-                + New Category
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">Type</label>
-                <select id="txType" class="w-full px-3 py-2 rounded-lg subtle-box text-sm">
-                  <option value="expense">Expense</option>
-                  <option value="income">Income</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">Amount (${escapeHtml(state.currency)})</label>
-                <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-lg subtle-box text-sm tabular-nums" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">Description / Title</label>
-                <input id="txTitle" type="text" required placeholder="e.g., Lunch or Bus Pass" class="w-full px-3 py-2 rounded-lg subtle-box text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">Category</label>
-                <select id="txCategory" class="w-full px-3 py-2 rounded-lg subtle-box text-sm">
-                  ${defaultExpenseCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">Account</label>
-                <select id="txAccount" class="w-full px-3 py-2 rounded-lg subtle-box text-sm">
-                  <option value="">None (Log Only)</option>
-                  ${state.accounts.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">Date</label>
-                <input id="txDate" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full px-3 py-2 rounded-lg subtle-box text-sm tabular-nums" />
-              </div>
-            </div>
-
-            <div>
-              <input id="txNote" type="text" placeholder="Optional note" class="w-full px-3 py-2 rounded-lg subtle-box text-sm" />
-            </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-lg text-white text-sm font-bold cursor-pointer" style="background-color: var(--accent-primary);">
-              Save Transaction
-            </button>
-          </form>
-
-          <!-- Filter & Search -->
-          <div class="flex items-center gap-2 mb-3">
-            <select id="txFilterSelect" class="px-2.5 py-2 rounded-lg subtle-box text-xs font-bold">
-              <option value="all" ${state.txFilter === 'all' ? 'selected' : ''}>All</option>
-              <option value="income" ${state.txFilter === 'income' ? 'selected' : ''}>Income</option>
-              <option value="expense" ${state.txFilter === 'expense' ? 'selected' : ''}>Expense</option>
-            </select>
-            <input id="txSearchInput" type="text" value="${escapeHtml(state.txSearch)}" placeholder="Search title, category, note..." class="flex-1 px-3 py-2 rounded-lg subtle-box text-xs" />
-          </div>
-
-          <!-- Transaction List -->
-          <div class="space-y-2">
-            ${filteredTx.length === 0 ? `
-              <div class="surface-card rounded-xl p-6 text-center text-sm muted-text">No transactions match your filter.</div>
-            ` : filteredTx.map((tx) => {
-              const acc = state.accounts.find((a) => a.id === tx.accountId);
-              const isInc = tx.type === 'income';
-              return `
-                <div class="surface-card rounded-xl p-3 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-sm font-bold truncate">${escapeHtml(tx.title)}</div>
-                    <div class="text-xs muted-text">
-                      ${escapeHtml(tx.category)} &bull; ${escapeHtml(tx.date || '')}${acc ? ` &bull; ${escapeHtml(acc.name)}` : ''}
-                    </div>
-                    ${tx.note ? `<div class="text-xs muted-text truncate mt-0.5">${escapeHtml(tx.note)}</div>` : ''}
-                  </div>
-                  <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-sm font-bold tabular-nums" style="color: ${isInc ? 'var(--accent-income)' : 'var(--accent-expense)'};">
-                      ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
-                    </span>
-                    <button type="button" data-del-tx="${tx.id}" class="text-xs underline font-bold cursor-pointer" style="color: var(--accent-expense);">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-
-        const txTypeEl = document.getElementById('txType');
-        const txCatEl = document.getElementById('txCategory');
-
-        function refreshCategoryOptions() {
-          const list = txTypeEl.value === 'income' ? defaultIncomeCats : defaultExpenseCats;
-          txCatEl.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-        }
-
-        txTypeEl.addEventListener('change', refreshCategoryOptions);
-
-        document.getElementById('quickAddCatBtn').addEventListener('click', () => {
-          openModal('Add Custom Category', `
-            <form id="quickCatForm" class="space-y-3 text-sm">
-              <div>
-                <label class="block text-xs font-bold mb-1">Category Type</label>
-                <select id="newCatType" class="w-full px-3 py-2 rounded-lg subtle-box">
-                  <option value="expense" ${txTypeEl.value === 'expense' ? 'selected' : ''}>Expense Category</option>
-                  <option value="income" ${txTypeEl.value === 'income' ? 'selected' : ''}>Income Category</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">Category Name</label>
-                <input id="newCatName" type="text" required placeholder="e.g., Books or Freelance" class="w-full px-3 py-2 rounded-lg subtle-box" />
-              </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" id="cancelQuickCat" class="px-3 py-2 rounded-lg subtle-box text-xs font-bold cursor-pointer">Cancel</button>
-                <button type="submit" class="px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer" style="background-color: var(--accent-primary);">Add</button>
-              </div>
-            </form>
-          `);
-          document.getElementById('cancelQuickCat').addEventListener('click', closeModal);
-          document.getElementById('quickCatForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const t = document.getElementById('newCatType').value;
-            const name = document.getElementById('newCatName').value.trim();
-            if (!name) return;
-            if (!state.categories[t].includes(name)) {
-              state.categories[t].push(name);
-              saveState();
-            }
-            closeModal();
-            renderCurrentTab();
-            showNotice(`Added ${t} category "${name}".`);
-          });
-        });
-
-        document.getElementById('txForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const type = txTypeEl.value;
-          const amount = parseFloat(document.getElementById('txAmount').value);
-          const title = document.getElementById('txTitle').value.trim();
-          const category = txCatEl.value;
-          const accountId = document.getElementById('txAccount').value;
-          const date = document.getElementById('txDate').value;
-          const note = document.getElementById('txNote').value.trim();
-
-          if (!title || isNaN(amount) || amount <= 0) return;
-
-          const tx = {
-            id: 'tx_' + Date.now(),
-            type,
-            amount,
-            title,
-            category,
-            accountId,
-            date,
-            note
-          };
-
-          state.transactions.unshift(tx);
-
-          if (accountId) {
-            const acc = state.accounts.find((a) => a.id === accountId);
-            if (acc) {
-              acc.balance = Number(acc.balance || 0) + (type === 'income' ? amount : -amount);
-            }
-          }
-
-          saveState();
-          renderCurrentTab();
-          showNotice('Transaction recorded.');
-        });
-
-        document.getElementById('txFilterSelect').addEventListener('change', (e) => {
-          state.txFilter = e.target.value;
-          saveState();
-          renderCurrentTab();
-        });
-
-        document.getElementById('txSearchInput').addEventListener('input', (e) => {
-          state.txSearch = e.target.value;
-          saveState();
-          renderCurrentTab();
-        });
-
-        container.querySelectorAll('[data-del-tx]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delTx;
-            const tx = state.transactions.find((t) => t.id === id);
-            if (tx && tx.accountId) {
-              const acc = state.accounts.find((a) => a.id === tx.accountId);
-              if (acc) {
-                acc.balance = Number(acc.balance || 0) + (tx.type === 'income' ? -Number(tx.amount) : Number(tx.amount));
-              }
-            }
-            state.transactions = state.transactions.filter((t) => t.id !== id);
-            saveState();
-            renderCurrentTab();
-          });
-        });
-      }
-
-      // 3. ACCOUNTS TAB (Create & manage local accounts/balances)
-      function renderAccountsTab(container) {
-        const totalBalance = state.accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
-
-        container.innerHTML = `
-          <div class="surface-card rounded-xl p-3.5 mb-4 flex items-center justify-between">
-            <div>
-              <div class="text-xs muted-text">Combined Account Balances</div>
-              <div class="text-lg font-bold tabular-nums">${formatMoney(totalBalance)}</div>
-            </div>
-            <span class="text-xs font-bold muted-text">${state.accounts.length} Accounts</span>
-          </div>
-
-          <form id="addAccountForm" class="surface-card rounded-xl p-3.5 mb-4 space-y-3">
-            <h2 class="text-sm font-bold">Add Account</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">Account Name</label>
-                <input id="accName" type="text" required placeholder="e.g., Bank Savings or Wallet" class="w-full px-3 py-2 rounded-lg subtle-box text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">Account Type</label>
-                <select id="accType" class="w-full px-3 py-2 rounded-lg subtle-box text-sm">
-                  <option value="Savings">Savings</option>
-                  <option value="Prepaid / Wallet">Prepaid / Wallet</option>
-                  <option value="Checking">Checking</option>
-                  <option value="Cash">Cash</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Starting Balance (${escapeHtml(state.currency)})</label>
-              <input id="accBalance" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg subtle-box text-sm tabular-nums" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-lg text-white text-sm font-bold cursor-pointer" style="background-color: var(--accent-primary);">
-              Create Account
-            </button>
-          </form>
-
-          <div class="space-y-2.5">
-            ${state.accounts.map((acc) => `
-              <div class="surface-card rounded-xl p-3.5 flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-sm font-bold">${escapeHtml(acc.name)}</div>
-                  <div class="text-xs muted-text">${escapeHtml(acc.type)}</div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-bold tabular-nums">${formatMoney(acc.balance)}</span>
-                  <button type="button" data-edit-acc="${acc.id}" class="text-xs underline font-bold cursor-pointer" style="color: var(--accent-primary);">Adjust</button>
-                  <button type="button" data-del-acc="${acc.id}" class="text-xs underline font-bold cursor-pointer" style="color: var(--accent-expense);">Remove</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-
-        document.getElementById('addAccountForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('accName').value.trim();
-          const type = document.getElementById('accType').value;
-          const balance = parseFloat(document.getElementById('accBalance').value) || 0;
-          if (!name) return;
-          state.accounts.push({
-            id: 'acc_' + Date.now(),
-            name,
-            type,
-            balance
-          });
-          saveState();
-          renderCurrentTab();
-          showNotice(`Account "${name}" created.`);
-        });
-
-        container.querySelectorAll('[data-edit-acc]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const acc = state.accounts.find((a) => a.id === btn.dataset.editAcc);
-            if (!acc) return;
-            openModal(`Adjust Account: ${acc.name}`, `
-              <form id="adjAccForm" class="space-y-3 text-sm">
-                <div>
-                  <label class="block text-xs font-bold mb-1">Account Name</label>
-                  <input id="adjAccName" type="text" value="${escapeHtml(acc.name)}" required class="w-full px-3 py-2 rounded-lg subtle-box" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold mb-1">Balance (${escapeHtml(state.currency)})</label>
-                  <input id="adjAccBal" type="number" step="0.01" value="${Number(acc.balance || 0)}" required class="w-full px-3 py-2 rounded-lg subtle-box tabular-nums" />
-                </div>
-                <div class="flex justify-end gap-2">
-                  <button type="button" id="cancelAdjAcc" class="px-3 py-2 rounded-lg subtle-box text-xs font-bold cursor-pointer">Cancel</button>
-                  <button type="submit" class="px-4 py-2 rounded-lg text-white text-xs font-bold cursor-pointer" style="background-color: var(--accent-primary);">Save</button>
-                </div>
-              </form>
-            `);
-            document.getElementById('cancelAdjAcc').addEventListener('click', closeModal);
-            document.getElementById('adjAccForm').addEventListener('submit', (e) => {
-              e.preventDefault();
-              acc.name = document.getElementById('adjAccName').value.trim() || acc.name;
-              acc.balance = parseFloat(document.getElementById('adjAccBal').value) || 0;
-              saveState();
-              closeModal();
-              renderCurrentTab();
-            });
-          });
-        });
-
-        container.querySelectorAll('[data-del-acc]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.accounts = state.accounts.filter((a) => a.id !== btn.dataset.delAcc);
-            saveState();
-            renderCurrentTab();
-          });
-        });
-      }
-
-      // 4. SETTINGS TAB (Categories, currency, masking, export/import backup, reset)
-      function renderSettingsTab(container) {
-        container.innerHTML = `
-          <div class="space-y-4 text-sm">
-            <!-- Appearance & Privacy -->
-            <div class="surface-card rounded-xl p-3.5 space-y-3">
-              <h2 class="text-sm font-bold">Display &amp; Privacy</h2>
-
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-bold">Dark Mode</div>
-                  <div class="text-xs muted-text">Switch between parchment and dark surface</div>
-                </div>
-                <input id="setDarkToggle" type="checkbox" ${state.darkMode ? 'checked' : ''} class="w-4 h-4 cursor-pointer" />
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-bold">Mask Card Numbers by Default</div>
-                  <div class="text-xs muted-text">Show last 4 digits until you tap Show Full Details</div>
-                </div>
-                <input id="setMaskToggle" type="checkbox" ${state.maskSensitiveDefault ? 'checked' : ''} class="w-4 h-4 cursor-pointer" />
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-bold">Currency Symbol</div>
-                  <div class="text-xs muted-text">Used for transactions and accounts</div>
-                </div>
-                <select id="setCurrencySelect" class="px-3 py-1.5 rounded-lg subtle-box text-xs font-bold">
-                  <option value="₹" ${state.currency === '₹' ? 'selected' : ''}>₹ (INR)</option>
-                  <option value="$" ${state.currency === '$' ? 'selected' : ''}>$ (USD)</option>
-                  <option value="€" ${state.currency === '€' ? 'selected' : ''}>€ (EUR)</option>
-                  <option value="£" ${state.currency === '£' ? 'selected' : ''}>£ (GBP)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Manage Income & Expense Categories -->
-            <div class="surface-card rounded-xl p-3.5 space-y-3">
-              <h2 class="text-sm font-bold">Income &amp; Expense Categories</h2>
-
-              <form id="addSettingCatForm" class="flex gap-2">
-                <select id="settingCatType" class="px-2.5 py-2 rounded-lg subtle-box text-xs font-bold">
-                  <option value="expense">Expense</option>
-                  <option value="income">Income</option>
-                </select>
-                <input id="settingCatInput" type="text" required placeholder="New category name" class="flex-1 px-3 py-2 rounded-lg subtle-box text-xs" />
-                <button type="submit" class="px-3 py-2 rounded-lg text-white text-xs font-bold cursor-pointer" style="background-color: var(--accent-primary);">Add</button>
-              </form>
-
-              <div>
-                <div class="text-xs font-bold muted-text mb-1.5">Expense Categories</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${state.categories.expense.map((c) => `
-                    <span class="text-xs px-2.5 py-1 rounded subtle-box inline-flex items-center gap-1.5">
-                      ${escapeHtml(c)}
-                      <button type="button" data-rm-cat="expense|${escapeHtml(c)}" class="font-bold cursor-pointer" style="color: var(--accent-expense);">×</button>
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div>
-                <div class="text-xs font-bold muted-text mb-1.5">Income Categories</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${state.categories.income.map((c) => `
-                    <span class="text-xs px-2.5 py-1 rounded subtle-box inline-flex items-center gap-1.5">
-                      ${escapeHtml(c)}
-                      <button type="button" data-rm-cat="income|${escapeHtml(c)}" class="font-bold cursor-pointer" style="color: var(--accent-expense);">×</button>
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <!-- Local Backup & Restore -->
-            <div class="surface-card rounded-xl p-3.5 space-y-2.5">
-              <h2 class="text-sm font-bold">iPhone Local Backup</h2>
-              <p class="text-xs muted-text">All data lives locally in your browser on this iPhone. Export a JSON file anytime to keep a copy.</p>
-              <div class="flex flex-wrap gap-2">
-                <button id="exportJsonBtn" type="button" class="px-3 py-2 rounded-lg subtle-box text-xs font-bold cursor-pointer">Export JSON</button>
-                <label class="px-3 py-2 rounded-lg subtle-box text-xs font-bold cursor-pointer">
-                  Import JSON
-                  <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
-                </label>
-                <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-lg text-white text-xs font-bold cursor-pointer" style="background-color: var(--accent-expense);">
-                  Restore Starter Templates
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('setDarkToggle').addEventListener('change', (e) => {
-          state.darkMode = e.target.checked;
-          applyTheme();
-          saveState();
-        });
-
-        document.getElementById('setMaskToggle').addEventListener('change', (e) => {
-          state.maskSensitiveDefault = e.target.checked;
-          saveState();
-        });
-
-        document.getElementById('setCurrencySelect').addEventListener('change', (e) => {
-          state.currency = e.target.value;
-          saveState();
-          showNotice(`Currency updated to ${state.currency}.`);
-        });
-
-        document.getElementById('addSettingCatForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const type = document.getElementById('settingCatType').value;
-          const val = document.getElementById('settingCatInput').value.trim();
-          if (!val) return;
-          if (!state.categories[type].includes(val)) {
-            state.categories[type].push(val);
-            saveState();
-          }
-          renderCurrentTab();
-          showNotice(`Added "${val}" to ${type} categories.`);
-        });
-
-        container.querySelectorAll('[data-rm-cat]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const [type, name] = btn.dataset.rmCat.split('|');
-            state.categories[type] = state.categories[type].filter((x) => x !== name);
-            saveState();
-            renderCurrentTab();
-          });
-        });
-
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'classic-card-vault-backup.json';
-          a.click();
-          URL.revokeObjectURL(url);
-          showNotice('Backup JSON downloaded.');
-        });
-
-        document.getElementById('importJsonInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            try {
-              const imported = JSON.parse(ev.target.result);
-              const def = createDefaultState();
-              state = {
-                ...def,
-                ...imported,
-                cards: Array.isArray(imported.cards) ? imported.cards.slice(0, MAX_CARDS) : def.cards
-              };
-              applyTheme();
-              saveState();
-              updateToolbarStyles();
-              renderCurrentTab();
-              showNotice('Backup restored.');
-            } catch (err) {
-              showNotice('Could not read backup file.');
-            }
-          };
-          reader.readAsText(file);
-        });
-
-        document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
-          state = createDefaultState();
-          applyTheme();
-          saveState();
-          updateToolbarStyles();
-          renderCurrentTab();
-          showNotice('Restored the 3 starter landscape card templates.');
-        });
-      }
-
-      // Modal Helpers
-      function openModal(title, htmlContent) {
+      function openModal(title, html) {
         document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalBody').innerHTML = htmlContent;
+        document.getElementById('modalContent').innerHTML = html;
         document.getElementById('modalBackdrop').classList.remove('hidden');
       }
 
       function closeModal() {
         document.getElementById('modalBackdrop').classList.add('hidden');
-        document.getElementById('modalBody').innerHTML = '';
+        document.getElementById('modalContent').innerHTML = '';
       }
 
       document.getElementById('closeModalBtn').addEventListener('click', closeModal);
@@ -1694,10 +398,1069 @@
         if (e.target.id === 'modalBackdrop') closeModal();
       });
 
-      // Boot App
+      function switchTab(tab) {
+        state.activeTab = tab;
+        saveState();
+        updateNav();
+        render();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function updateNav() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+          btn.style.backgroundColor = active ? 'var(--bg-subtle)' : 'transparent';
+        });
+
+        const titleEl = document.getElementById('pageTitle');
+        const subEl = document.getElementById('pageSubtitle');
+        if (state.activeTab === 'log') {
+          titleEl.textContent = 'Bank of Baroda';
+          subEl.textContent = 'Self-Operated Savings Account';
+        } else if (state.activeTab === 'insights') {
+          titleEl.textContent = 'Insights';
+          subEl.textContent = 'Spending & Category Breakdown';
+        } else if (state.activeTab === 'owed') {
+          titleEl.textContent = 'Owed';
+          subEl.textContent = 'Money People Owe You';
+        } else if (state.activeTab === 'cash') {
+          titleEl.textContent = 'Cash Spends';
+          subEl.textContent = 'Cash Wallet Expenses';
+        } else {
+          titleEl.textContent = 'Settings';
+          subEl.textContent = 'Appearance, App Icon & Data';
+        }
+      }
+
+      function getAccountName(id) {
+        return state.accounts.find((a) => a.id === id)?.name || 'Account';
+      }
+
+      function currentMonthPrefix() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function render() {
+        const container = document.getElementById('tabContent');
+        if (state.activeTab === 'log') renderLog(container);
+        else if (state.activeTab === 'insights') renderInsights(container);
+        else if (state.activeTab === 'owed') renderOwed(container);
+        else if (state.activeTab === 'cash') renderCashSpends(container);
+        else renderSettings(container);
+      }
+
+      function renderOwed(container) {
+        const openItems = state.owedList.filter((item) => !item.settled);
+        const settledItems = state.owedList.filter((item) => item.settled);
+        const totalOwed = openItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        container.innerHTML = `
+          <div class="dime-card p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs dime-muted">Total Owed to You</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5" style="color: var(--accent);">${formatMoney(totalOwed)}</div>
+            </div>
+            <button id="openAddOwedBtn" type="button" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--accent);">+ Add Owed</button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold dime-muted px-1">Pending (${openItems.length})</div>
+            ${openItems.length === 0 ? `
+              <div class="dime-card p-5 text-center text-xs dime-muted">No one currently owes you money.</div>
+            ` : `
+              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
+                ${openItems.map((item) => `
+                  <div class="p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate">${escapeHtml(item.person)}</div>
+                      <div class="text-xs dime-muted truncate">${escapeHtml(formatISODateToDDMMYYYY(item.date))}${item.note ? ` • ${escapeHtml(item.note)}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-sm font-bold tabular-nums" style="color: var(--income);">${formatMoney(item.amount)}</span>
+                      <button type="button" data-settle-owed="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg dime-subtle text-[11px] font-semibold cursor-pointer">Settle</button>
+                      <button type="button" data-del-owed="${escapeHtml(item.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          ${settledItems.length > 0 ? `
+            <div class="space-y-2">
+              <div class="text-xs font-semibold dime-muted px-1">Settled (${settledItems.length})</div>
+              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
+                ${settledItems.map((item) => `
+                  <div class="p-3 flex items-center justify-between gap-2 opacity-70">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate line-through">${escapeHtml(item.person)}</div>
+                      <div class="text-xs dime-muted truncate">${escapeHtml(formatISODateToDDMMYYYY(item.date))}${item.note ? ` • ${escapeHtml(item.note)}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs font-bold tabular-nums">${formatMoney(item.amount)}</span>
+                      <button type="button" data-unsettle-owed="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg dime-subtle text-[11px] font-semibold cursor-pointer">Reopen</button>
+                      <button type="button" data-del-owed="${escapeHtml(item.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        document.getElementById('openAddOwedBtn').addEventListener('click', () => {
+          const today = todayDDMMYYYY();
+          openModal('Money Owed to You', `
+            <form id="owedForm" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Person</label>
+                <input id="owedPerson" type="text" required placeholder="Who owes you?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
+                  <input id="owedAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
+                  <input id="owedDate" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Note (optional)</label>
+                <input id="owedNote" type="text" placeholder="e.g., cab fare, lunch" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Owed Log</button>
+            </form>
+          `);
+
+          document.getElementById('owedForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const person = document.getElementById('owedPerson').value.trim();
+            const amount = parseFloat(document.getElementById('owedAmt').value);
+            const rawDate = document.getElementById('owedDate').value;
+            const date = parseDDMMYYYYToISO(rawDate);
+            const note = document.getElementById('owedNote').value.trim();
+            if (!person || isNaN(amount) || amount <= 0) return;
+            if (!date) {
+              showNotice('Please enter a valid date in DD/MM/YYYY format.');
+              return;
+            }
+
+            state.owedList.unshift({
+              id: 'owed_' + Date.now(),
+              person,
+              amount,
+              date,
+              note,
+              settled: false
+            });
+            saveState();
+            closeModal();
+            render();
+            showNotice('Owed entry added.');
+          });
+        });
+
+        container.querySelectorAll('[data-settle-owed]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.owedList.find((x) => x.id === btn.dataset.settleOwed);
+            if (target) {
+              target.settled = true;
+              saveState();
+              render();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-unsettle-owed]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.owedList.find((x) => x.id === btn.dataset.unsettleOwed);
+            if (target) {
+              target.settled = false;
+              saveState();
+              render();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-del-owed]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.owedList = state.owedList.filter((x) => x.id !== btn.dataset.delOwed);
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function renderLog(container) {
+        const totalSpent = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const totalIncome = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const totalBalance = state.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+
+        const filtered = state.transactions.filter((t) => {
+          const matchType = state.filterType === 'all' || t.type === state.filterType;
+          const q = state.search.trim().toLowerCase();
+          const matchText =
+            !q ||
+            String(t.title || '').toLowerCase().includes(q) ||
+            String(t.category || '').toLowerCase().includes(q) ||
+            String(t.note || '').toLowerCase().includes(q);
+          return matchType && matchText;
+        });
+
+        const grouped = {};
+        filtered.forEach((tx) => {
+          const d = tx.date || 'Undated';
+          if (!grouped[d]) grouped[d] = [];
+          grouped[d].push(tx);
+        });
+        const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+        container.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Total Balance</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${formatMoney(totalBalance)}</div>
+            </div>
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Spent (All Time)</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(totalSpent)}</div>
+            </div>
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Income (All Time)</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--income);">${formatMoney(totalIncome)}</div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <select id="logFilter" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold">
+              <option value="all" ${state.filterType === 'all' ? 'selected' : ''}>All</option>
+              <option value="expense" ${state.filterType === 'expense' ? 'selected' : ''}>Expenses</option>
+              <option value="income" ${state.filterType === 'income' ? 'selected' : ''}>Income</option>
+              <option value="transfer" ${state.filterType === 'transfer' ? 'selected' : ''}>Transfers</option>
+            </select>
+            <input id="logSearch" type="text" value="${escapeHtml(state.search)}" placeholder="Search entries..." class="flex-1 px-3 py-2 rounded-xl dime-subtle text-xs" />
+          </div>
+
+          ${dates.length === 0 ? `
+            <div class="dime-card p-6 text-center text-xs dime-muted">No transactions match this filter. Tap + to add one.</div>
+          ` : dates.map((d) => `
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold dime-muted px-1">${escapeHtml(d === 'Undated' ? d : formatISODateToDDMMYYYY(d))}</div>
+              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
+                ${grouped[d].map((tx) => {
+                  const color = tx.type === 'income' ? 'var(--income)' : tx.type === 'expense' ? 'var(--expense)' : 'var(--transfer)';
+                  const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
+                  const acctLabel = tx.type === 'transfer'
+                    ? `${getAccountName(tx.accountId)} → ${getAccountName(tx.toAccountId)}`
+                    : `${tx.category} • ${getAccountName(tx.accountId)}`;
+                  return `
+                    <div class="p-3 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold truncate">${escapeHtml(tx.title)}</div>
+                        <div class="text-xs dime-muted truncate">${escapeHtml(acctLabel)}${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}</div>
+                      </div>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="text-sm font-bold tabular-nums" style="color: ${color};">${sign}${formatMoney(tx.amount)}</span>
+                        <button type="button" data-del-tx="${escapeHtml(tx.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        `;
+
+        document.getElementById('logFilter').addEventListener('change', (e) => {
+          state.filterType = e.target.value;
+          saveState();
+          render();
+        });
+
+        document.getElementById('logSearch').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          saveState();
+          render();
+        });
+
+        container.querySelectorAll('[data-del-tx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delTx;
+            const tx = state.transactions.find((t) => t.id === id);
+            if (tx) revertAccountEffect(tx);
+            state.transactions = state.transactions.filter((t) => t.id !== id);
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function applyAccountEffect(tx) {
+        const amt = Number(tx.amount || 0);
+        const fromAcc = state.accounts.find((a) => a.id === tx.accountId);
+        if (tx.type === 'expense' && fromAcc) {
+          fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+        } else if (tx.type === 'income' && fromAcc) {
+          fromAcc.balance = Number(fromAcc.balance || 0) + amt;
+        } else if (tx.type === 'transfer') {
+          const toAcc = state.accounts.find((a) => a.id === tx.toAccountId);
+          if (fromAcc) fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+          if (toAcc) toAcc.balance = Number(toAcc.balance || 0) + amt;
+        }
+      }
+
+      function revertAccountEffect(tx) {
+        const amt = Number(tx.amount || 0);
+        const fromAcc = state.accounts.find((a) => a.id === tx.accountId);
+        if (tx.type === 'expense' && fromAcc) {
+          fromAcc.balance = Number(fromAcc.balance || 0) + amt;
+        } else if (tx.type === 'income' && fromAcc) {
+          fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+        } else if (tx.type === 'transfer') {
+          const toAcc = state.accounts.find((a) => a.id === tx.toAccountId);
+          if (fromAcc) fromAcc.balance = Number(fromAcc.balance || 0) + amt;
+          if (toAcc) toAcc.balance = Number(toAcc.balance || 0) - amt;
+        }
+      }
+
+      document.getElementById('openAddTxBtn').addEventListener('click', () => {
+        const today = todayDDMMYYYY();
+        const expCats = state.categories.expense.length ? state.categories.expense : ['General'];
+        const accOptions = state.accounts.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+
+        openModal('New Entry', `
+          <form id="newTxForm" class="space-y-3 text-sm">
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl dime-subtle">
+              <button type="button" data-tx-mode="expense" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Expense</button>
+              <button type="button" data-tx-mode="income" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Income</button>
+              <button type="button" data-tx-mode="transfer" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Transfer</button>
+            </div>
+            <input id="txTypeVal" type="hidden" value="expense" />
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
+                <input id="txAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
+                <input id="txDt" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Title</label>
+              <input id="txTtl" type="text" required placeholder="What was this for?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+            </div>
+
+            <div id="txCatRow">
+              <label class="block text-xs font-semibold mb-1">Category</label>
+              <select id="txCat" class="w-full px-3 py-2 rounded-xl dime-subtle">
+                ${expCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label id="txFromLabel" class="block text-xs font-semibold mb-1">Account</label>
+                <select id="txFrom" class="w-full px-3 py-2 rounded-xl dime-subtle">${accOptions}</select>
+              </div>
+              <div id="txToCol" class="hidden">
+                <label class="block text-xs font-semibold mb-1">To Account</label>
+                <select id="txTo" class="w-full px-3 py-2 rounded-xl dime-subtle">${accOptions}</select>
+              </div>
+            </div>
+
+            <div>
+              <input id="txNt" type="text" placeholder="Note (optional)" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Entry</button>
+          </form>
+        `);
+
+        const modeInput = document.getElementById('txTypeVal');
+        const catRow = document.getElementById('txCatRow');
+        const catSelect = document.getElementById('txCat');
+        const fromLabel = document.getElementById('txFromLabel');
+        const toCol = document.getElementById('txToCol');
+
+        function setMode(mode) {
+          modeInput.value = mode;
+          document.querySelectorAll('.tx-mode-btn').forEach((b) => {
+            const active = b.dataset.txMode === mode;
+            b.style.backgroundColor = active ? 'var(--bg-card)' : 'transparent';
+            b.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+          });
+
+          if (mode === 'transfer') {
+            catRow.classList.add('hidden');
+            fromLabel.textContent = 'From Account';
+            toCol.classList.remove('hidden');
+          } else {
+            catRow.classList.remove('hidden');
+            fromLabel.textContent = 'Account';
+            toCol.classList.add('hidden');
+            const list = mode === 'income'
+              ? (state.categories.income.length ? state.categories.income : ['General'])
+              : (state.categories.expense.length ? state.categories.expense : ['General']);
+            catSelect.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+          }
+        }
+
+        document.querySelectorAll('.tx-mode-btn').forEach((b) => {
+          b.addEventListener('click', () => setMode(b.dataset.txMode));
+        });
+        setMode('expense');
+
+        document.getElementById('newTxForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const type = modeInput.value;
+          const amount = parseFloat(document.getElementById('txAmt').value);
+          const rawDate = document.getElementById('txDt').value;
+          const date = parseDDMMYYYYToISO(rawDate);
+          const title = document.getElementById('txTtl').value.trim();
+          const accountId = document.getElementById('txFrom').value;
+          const toAccountId = document.getElementById('txTo').value;
+          const category = type === 'transfer' ? 'Transfer' : catSelect.value;
+          const note = document.getElementById('txNt').value.trim();
+
+          if (!title || isNaN(amount) || amount <= 0) return;
+          if (!date) {
+            showNotice('Please enter a valid date in DD/MM/YYYY format.');
+            return;
+          }
+          if (type === 'transfer' && accountId === toAccountId) {
+            showNotice('Choose two different accounts for a transfer.');
+            return;
+          }
+
+          const tx = { id: 'tx_' + Date.now(), type, amount, title, category, accountId, toAccountId, date, note };
+          state.transactions.unshift(tx);
+          applyAccountEffect(tx);
+          saveState();
+          closeModal();
+          render();
+          showNotice('Entry saved.');
+        });
+      });
+
+      function renderInsights(container) {
+        const prefix = currentMonthPrefix();
+        const items = state.transactions.filter((t) => {
+          if (state.insightsRange === 'month') {
+            return String(t.date || '').startsWith(prefix);
+          }
+          return true;
+        });
+
+        const spent = items.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const income = items.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const net = income - spent;
+
+        const byCat = {};
+        items.filter((t) => t.type === 'expense').forEach((t) => {
+          const cat = t.category || 'Other';
+          byCat[cat] = (byCat[cat] || 0) + Number(t.amount || 0);
+        });
+        const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl dime-subtle">
+            <button type="button" data-range="month" class="range-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background-color: ${state.insightsRange === 'month' ? 'var(--bg-card)' : 'transparent'};">This Month</button>
+            <button type="button" data-range="all" class="range-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background-color: ${state.insightsRange === 'all' ? 'var(--bg-card)' : 'transparent'};">All Time</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Spending</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(spent)}</div>
+            </div>
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Income</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--income);">${formatMoney(income)}</div>
+            </div>
+            <div class="dime-card p-3">
+              <div class="text-[11px] dime-muted">Net</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${formatMoney(net)}</div>
+            </div>
+          </div>
+
+          <div class="dime-card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider dime-muted">Spending by Category</div>
+                <div id="stocksActiveLabel" class="text-base font-bold mt-0.5">${sortedCats.length ? escapeHtml(sortedCats[0][0]) : 'No Expenses'}</div>
+              </div>
+              <div class="text-right">
+                <div id="stocksActiveValue" class="text-base font-bold tabular-nums" style="color: var(--expense);">${sortedCats.length ? formatMoney(sortedCats[0][1]) : formatMoney(0)}</div>
+                <div id="stocksActiveShare" class="text-[11px] font-semibold tabular-nums dime-muted">${sortedCats.length && spent > 0 ? `${Math.round((sortedCats[0][1] / spent) * 100)}% of spend` : '0% of spend'}</div>
+              </div>
+            </div>
+
+            ${sortedCats.length === 0 ? `
+              <div class="text-xs dime-muted py-6 text-center">No expenses in this period.</div>
+            ` : `
+              <div id="stocksChartArea" class="stocks-chart-wrap pt-1">
+                <svg id="stocksChartSvg" viewBox="0 0 360 165" class="w-full h-44 overflow-visible">
+                  <defs>
+                    <linearGradient id="appleStocksFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.34" />
+                      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="14" x2="360" y2="14" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3" />
+                  <line x1="0" y1="76" x2="360" y2="76" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3" />
+                  <line x1="0" y1="138" x2="360" y2="138" stroke="currentColor" stroke-opacity="0.14" />
+                  <text id="stocksMaxLabel" x="358" y="10" text-anchor="end" fill="currentColor" opacity="0.5" font-size="10" class="tabular-nums"></text>
+                  <text id="stocksMinLabel" x="358" y="134" text-anchor="end" fill="currentColor" opacity="0.5" font-size="10" class="tabular-nums"></text>
+                  <path id="stocksAreaPath" fill="url(#appleStocksFill)" />
+                  <path id="stocksLinePath" fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                  <g id="stocksPointNodes"></g>
+                  <g id="stocksXAxisLabels"></g>
+                </svg>
+                <div id="stocksScrubLine" class="stocks-scrub-line"></div>
+                <div id="stocksScrubDot" class="stocks-scrub-dot"></div>
+              </div>
+
+              <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-hairline);">
+                ${sortedCats.map(([cat, val], idx) => {
+                  const pct = spent > 0 ? Math.round((val / spent) * 100) : 0;
+                  return `
+                    <button type="button" data-cat-idx="${idx}" class="stocks-cat-row w-full flex items-center justify-between text-xs py-1.5 px-2 rounded-xl dime-subtle cursor-pointer text-left">
+                      <span class="font-semibold truncate pr-2">${escapeHtml(cat)}</span>
+                      <span class="font-bold tabular-nums shrink-0">${formatMoney(val)} <span class="dime-muted font-medium">(${pct}%)</span></span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        container.querySelectorAll('.range-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.insightsRange = btn.dataset.range;
+            saveState();
+            render();
+          });
+        });
+
+        if (sortedCats.length > 0) {
+          const chartArea = document.getElementById('stocksChartArea');
+          const svg = document.getElementById('stocksChartSvg');
+          const areaPath = document.getElementById('stocksAreaPath');
+          const linePath = document.getElementById('stocksLinePath');
+          const nodesGroup = document.getElementById('stocksPointNodes');
+          const xAxisGroup = document.getElementById('stocksXAxisLabels');
+          const maxLabel = document.getElementById('stocksMaxLabel');
+          const minLabel = document.getElementById('stocksMinLabel');
+          const scrubLine = document.getElementById('stocksScrubLine');
+          const scrubDot = document.getElementById('stocksScrubDot');
+          const activeLabel = document.getElementById('stocksActiveLabel');
+          const activeValue = document.getElementById('stocksActiveValue');
+          const activeShare = document.getElementById('stocksActiveShare');
+
+          const width = 360;
+          const topY = 16;
+          const bottomY = 136;
+          const values = sortedCats.map(([, v]) => Number(v || 0));
+          const maxVal = Math.max(...values);
+          const minVal = Math.min(...values);
+          const span = maxVal - minVal;
+
+          maxLabel.textContent = formatMoney(maxVal);
+          minLabel.textContent = formatMoney(minVal);
+
+          const points = sortedCats.map(([cat, val], i) => {
+            const x = sortedCats.length === 1
+              ? width / 2
+              : (i / (sortedCats.length - 1)) * (width - 24) + 12;
+            const norm = span > 0 ? (val - minVal) / span : 0.5;
+            const y = bottomY - norm * (bottomY - topY);
+            return { x, y, cat, val };
+          });
+
+          const lineD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          const firstX = points[0].x.toFixed(1);
+          const lastX = points[points.length - 1].x.toFixed(1);
+          const areaD = `${lineD} L ${lastX} ${bottomY} L ${firstX} ${bottomY} Z`;
+
+          linePath.setAttribute('d', lineD);
+          areaPath.setAttribute('d', areaD);
+
+          nodesGroup.innerHTML = points.map((p, i) => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#0a84ff" stroke="#1c1c1e" stroke-width="1.5" data-pt-idx="${i}" />
+          `).join('');
+
+          const firstLabel = escapeHtml(points[0].cat.slice(0, 12));
+          const midPoint = points[Math.floor(points.length / 2)];
+          const midLabel = escapeHtml(midPoint.cat.slice(0, 12));
+          const lastLabel = escapeHtml(points[points.length - 1].cat.slice(0, 12));
+
+          xAxisGroup.innerHTML = `
+            <text x="12" y="156" text-anchor="start" fill="currentColor" opacity="0.55" font-size="10">${firstLabel}</text>
+            ${points.length > 2 ? `<text x="${midPoint.x.toFixed(1)}" y="156" text-anchor="middle" fill="currentColor" opacity="0.55" font-size="10">${midLabel}</text>` : ''}
+            <text x="${width - 12}" y="156" text-anchor="end" fill="currentColor" opacity="0.55" font-size="10">${lastLabel}</text>
+          `;
+
+          function highlightIndex(idx, showScrub) {
+            const clamped = Math.max(0, Math.min(points.length - 1, idx));
+            const pt = points[clamped];
+            const pct = spent > 0 ? Math.round((pt.val / spent) * 100) : 0;
+
+            activeLabel.textContent = pt.cat;
+            activeValue.textContent = formatMoney(pt.val);
+            activeShare.textContent = `${pct}% of spend`;
+
+            container.querySelectorAll('.stocks-cat-row').forEach((row, rIdx) => {
+              row.style.outline = rIdx === clamped ? '1.5px solid var(--accent)' : 'none';
+            });
+
+            if (showScrub && chartArea) {
+              const rect = chartArea.getBoundingClientRect();
+              const xPx = (pt.x / width) * rect.width;
+              const yPx = (pt.y / 165) * rect.height;
+              scrubLine.style.left = `${xPx}px`;
+              scrubLine.style.opacity = '1';
+              scrubDot.style.left = `${xPx}px`;
+              scrubDot.style.top = `${yPx}px`;
+              scrubDot.style.opacity = '1';
+            } else {
+              scrubLine.style.opacity = '0';
+              scrubDot.style.opacity = '0';
+            }
+          }
+
+          function scrubFromClientX(clientX) {
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+            const svgX = (relX / rect.width) * width;
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            points.forEach((p, i) => {
+              const d = Math.abs(p.x - svgX);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            });
+            highlightIndex(bestIdx, true);
+          }
+
+          let scrubbing = false;
+          chartArea.addEventListener('pointerdown', (e) => {
+            scrubbing = true;
+            chartArea.setPointerCapture?.(e.pointerId);
+            scrubFromClientX(e.clientX);
+          });
+          chartArea.addEventListener('pointermove', (e) => {
+            if (scrubbing || e.pointerType === 'mouse') {
+              scrubFromClientX(e.clientX);
+            }
+          });
+          chartArea.addEventListener('pointerup', () => {
+            scrubbing = false;
+            highlightIndex(0, false);
+          });
+          chartArea.addEventListener('pointerleave', () => {
+            scrubbing = false;
+            highlightIndex(0, false);
+          });
+
+          container.querySelectorAll('.stocks-cat-row').forEach((row) => {
+            row.addEventListener('click', () => {
+              const idx = Number(row.dataset.catIdx);
+              highlightIndex(idx, true);
+            });
+          });
+
+          highlightIndex(0, false);
+        }
+      }
+
+      function getCashAccount() {
+        let cashAcc = state.accounts.find((a) => a.id === 'acc_cash') || state.accounts.find((a) => /cash/i.test(a.name));
+        if (!cashAcc) {
+          cashAcc = { id: 'acc_cash', name: 'Cash Wallet', balance: 0 };
+          state.accounts.push(cashAcc);
+        }
+        return cashAcc;
+      }
+
+      function renderCashSpends(container) {
+        const cashAcc = getCashAccount();
+        const cashExpenses = state.transactions.filter(
+          (t) => t.type === 'expense' && t.accountId === cashAcc.id
+        );
+        const totalCashSpent = cashExpenses.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="dime-card p-3.5">
+              <div class="text-[11px] dime-muted">Cash Spent</div>
+              <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(totalCashSpent)}</div>
+            </div>
+            <div class="dime-card p-3.5">
+              <div class="text-[11px] dime-muted">${escapeHtml(cashAcc.name)}</div>
+              <div class="text-lg font-bold tabular-nums mt-0.5">${formatMoney(cashAcc.balance)}</div>
+            </div>
+          </div>
+
+          <button id="openAddCashSpendBtn" type="button" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--accent);">+ Add Cash Spend</button>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold dime-muted px-1">Cash Expenses (${cashExpenses.length})</div>
+            ${cashExpenses.length === 0 ? `
+              <div class="dime-card p-6 text-center text-xs dime-muted">No cash spends recorded yet.</div>
+            ` : `
+              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
+                ${cashExpenses.map((tx) => `
+                  <div class="p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate">${escapeHtml(tx.title)}</div>
+                      <div class="text-xs dime-muted truncate">${escapeHtml(tx.category || 'Cash')} • ${escapeHtml(formatISODateToDDMMYYYY(tx.date))}${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <span class="text-sm font-bold tabular-nums" style="color: var(--expense);">-${formatMoney(tx.amount)}</span>
+                      <button type="button" data-del-cash="${escapeHtml(tx.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('openAddCashSpendBtn').addEventListener('click', () => {
+          const today = todayDDMMYYYY();
+          const cats = state.categories.expense.length ? state.categories.expense : ['General'];
+
+          openModal('New Cash Spend', `
+            <form id="cashSpendForm" class="space-y-3 text-sm">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
+                  <input id="csAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
+                  <input id="csDate" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Title</label>
+                <input id="csTitle" type="text" required placeholder="What did you pay cash for?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Category</label>
+                <select id="csCat" class="w-full px-3 py-2 rounded-xl dime-subtle">
+                  ${cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <input id="csNote" type="text" placeholder="Note (optional)" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Cash Spend</button>
+            </form>
+          `);
+
+          document.getElementById('cashSpendForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('csAmt').value);
+            const rawDate = document.getElementById('csDate').value;
+            const date = parseDDMMYYYYToISO(rawDate);
+            const title = document.getElementById('csTitle').value.trim();
+            const category = document.getElementById('csCat').value;
+            const note = document.getElementById('csNote').value.trim();
+            if (!title || isNaN(amount) || amount <= 0) return;
+            if (!date) {
+              showNotice('Please enter a valid date in DD/MM/YYYY format.');
+              return;
+            }
+
+            const tx = {
+              id: 'tx_' + Date.now(),
+              type: 'expense',
+              title,
+              amount,
+              category,
+              accountId: cashAcc.id,
+              date,
+              note
+            };
+            state.transactions.unshift(tx);
+            applyAccountEffect(tx);
+            saveState();
+            closeModal();
+            render();
+            showNotice('Cash spend recorded.');
+          });
+        });
+
+        container.querySelectorAll('[data-del-cash]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delCash;
+            const tx = state.transactions.find((t) => t.id === id);
+            if (tx) revertAccountEffect(tx);
+            state.transactions = state.transactions.filter((t) => t.id !== id);
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function renderSettings(container) {
+        const iconPresets = [
+          { key: 'rupee_dark', name: 'Obsidian Rupee', desc: 'Black & silver gradient' },
+          { key: 'blue_pulse', name: 'Cobalt Pulse', desc: 'Midnight & sky blue' },
+          { key: 'emerald_vault', name: 'Emerald Vault', desc: 'Deep green & mint' }
+        ];
+
+        const prof = state.profile || { photo: '', name: '', email: '', phone: '' };
+        const initials = (prof.name || 'U')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || '')
+          .join('') || 'U';
+
+        container.innerHTML = `
+          <button id="openProfileModalBtn" type="button" class="w-full dime-card p-4 flex items-center justify-between gap-3 cursor-pointer text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              ${prof.photo
+                ? `<img src="${escapeHtml(prof.photo)}" alt="Profile Photo" class="w-12 h-12 rounded-full object-cover shrink-0 border" style="border-color: var(--border-hairline);" />`
+                : `<div class="w-12 h-12 rounded-full dime-subtle flex items-center justify-center text-sm font-bold shrink-0">${escapeHtml(initials)}</div>`
+              }
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate">${escapeHtml(prof.name || 'Your Profile')}</div>
+                <div class="text-xs dime-muted truncate">${escapeHtml(prof.email || prof.phone || 'Tap to add photo, name, email & phone')}</div>
+              </div>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-full dime-subtle shrink-0">Edit</span>
+          </button>
+
+          <div class="dime-card p-4 space-y-3">
+            <h2 class="text-sm font-bold">Appearance</h2>
+            <div class="flex items-center justify-between text-xs">
+              <div>
+                <div class="font-semibold">Color Theme</div>
+                <div class="dime-muted mt-0.5">${state.darkMode ? 'Dark mode enabled' : 'Light mode enabled'}</div>
+              </div>
+              <button id="toggleDarkBtn" type="button" class="px-3.5 py-2 rounded-xl dime-subtle font-semibold cursor-pointer">${state.darkMode ? 'Switch to Light' : 'Switch to Dark'}</button>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t" style="border-color: var(--border-hairline);">
+              <span class="font-semibold">Currency Symbol</span>
+              <select id="currencySel" class="px-3 py-1.5 rounded-xl dime-subtle font-semibold">
+                <option value="₹" ${state.currency === '₹' ? 'selected' : ''}>₹ INR</option>
+                <option value="$" ${state.currency === '$' ? 'selected' : ''}>$ USD</option>
+                <option value="€" ${state.currency === '€' ? 'selected' : ''}>€ EUR</option>
+                <option value="£" ${state.currency === '£' ? 'selected' : ''}>£ GBP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dime-card p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">App Icon</h2>
+              <p class="text-xs dime-muted mt-0.5">Updates the Home Screen shortcut icon. Re-add from Safari Share sheet if already pinned.</p>
+            </div>
+            <div class="space-y-2">
+              ${iconPresets.map((preset) => {
+                const selected = state.appIconStyle === preset.key;
+                return `
+                  <button type="button" data-icon-style="${escapeHtml(preset.key)}" class="w-full flex items-center justify-between p-2.5 rounded-xl dime-subtle cursor-pointer text-left" style="outline: ${selected ? '2px solid var(--accent)' : 'none'};">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${getAppIconSvgDataUri(preset.key)}" alt="${escapeHtml(preset.name)}" class="w-11 h-11 rounded-xl shrink-0 border" style="border-color: var(--border-hairline);" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(preset.name)}</div>
+                        <div class="text-[11px] dime-muted truncate">${escapeHtml(preset.desc)}</div>
+                      </div>
+                    </div>
+                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: ${selected ? 'var(--accent)' : 'var(--bg-card)'}; color: ${selected ? '#ffffff' : 'var(--text-secondary)'};">${selected ? 'Active' : 'Select'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="dime-card p-4 space-y-3">
+            <h2 class="text-sm font-bold">Backup &amp; Data</h2>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Export JSON</button>
+              <label class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">
+                Import JSON
+                <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
+              </label>
+              <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--expense);">Reset Data</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('openProfileModalBtn').addEventListener('click', () => {
+          let draftPhoto = prof.photo || '';
+          const draftInitials = (prof.name || 'U')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase() || '')
+            .join('') || 'U';
+
+          openModal('Profile', `
+            <form id="profileForm" class="space-y-3 text-sm">
+              <div class="flex items-center gap-3">
+                <div id="profAvatarPreview" class="w-16 h-16 rounded-full dime-subtle flex items-center justify-center text-base font-bold overflow-hidden shrink-0 border" style="border-color: var(--border-hairline);">
+                  ${draftPhoto
+                    ? `<img src="${escapeHtml(draftPhoto)}" alt="Preview" class="w-full h-full object-cover" />`
+                    : `<span>${escapeHtml(draftInitials)}</span>`
+                  }
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <label class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">
+                    Upload Photo
+                    <input id="profPhotoFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="profRemovePhotoBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Remove Photo</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">Name</label>
+                <input id="profName" type="text" value="${escapeHtml(prof.name || '')}" placeholder="Your full name" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">Email</label>
+                <input id="profEmail" type="email" value="${escapeHtml(prof.email || '')}" placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl dime-subtle" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">Phone Number</label>
+                <input id="profPhone" type="tel" value="${escapeHtml(prof.phone || '')}" placeholder="+91 98765 43210" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Profile</button>
+            </form>
+          `);
+
+          const previewEl = document.getElementById('profAvatarPreview');
+
+          document.getElementById('profPhotoFile').addEventListener('change', (ev) => {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (loadEv) => {
+              draftPhoto = String(loadEv.target?.result || '');
+              previewEl.innerHTML = `<img src="${escapeHtml(draftPhoto)}" alt="Preview" class="w-full h-full object-cover" />`;
+            };
+            reader.readAsDataURL(file);
+          });
+
+          document.getElementById('profRemovePhotoBtn').addEventListener('click', () => {
+            draftPhoto = '';
+            const currentName = document.getElementById('profName')?.value || prof.name || 'U';
+            const nextInitials = currentName
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase() || '')
+              .join('') || 'U';
+            previewEl.innerHTML = `<span>${escapeHtml(nextInitials)}</span>`;
+          });
+
+          document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.profile = {
+              photo: draftPhoto,
+              name: document.getElementById('profName').value.trim(),
+              email: document.getElementById('profEmail').value.trim(),
+              phone: document.getElementById('profPhone').value.trim()
+            };
+            saveState();
+            closeModal();
+            render();
+            showNotice('Profile saved.');
+          });
+        });
+
+        document.getElementById('toggleDarkBtn').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          applyTheme();
+          saveState();
+          render();
+        });
+
+        document.getElementById('currencySel').addEventListener('change', (e) => {
+          state.currency = e.target.value;
+          saveState();
+          render();
+        });
+
+        container.querySelectorAll('[data-icon-style]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.appIconStyle = btn.dataset.iconStyle;
+            applyAppIcon();
+            saveState();
+            render();
+            showNotice('App icon updated.');
+          });
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'dime-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showNotice('Backup exported.');
+        });
+
+        document.getElementById('importInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              state = { ...defaultData(), ...parsed };
+              applyTheme();
+              applyAppIcon();
+              saveState();
+              updateNav();
+              render();
+              showNotice('Backup imported.');
+            } catch {
+              showNotice('Invalid backup file.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          state = defaultData();
+          applyTheme();
+          applyAppIcon();
+          saveState();
+          updateNav();
+          render();
+          showNotice('Reset to default sample data.');
+        });
+      }
+
       applyTheme();
-      updateToolbarStyles();
-      renderCurrentTab();
+      applyAppIcon();
+      updateNav();
+      render();
     })();
   </script>
 </body>
