@@ -337,6 +337,49 @@
         return `${dd}/${mm}/${yyyy}`;
       }
 
+      function nowDateTimeLocalValue() {
+        const now = new Date();
+        const yyyy = String(now.getFullYear()).padStart(4, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+      }
+
+      function parseDateTimeInputToISO(input) {
+        const raw = String(input || '').trim();
+        if (!raw) return null;
+        if (/^\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2})?)?$/.test(raw)) {
+          const parsed = new Date(raw.replace(' ', 'T'));
+          if (!isNaN(parsed.getTime())) {
+            const yyyy = String(parsed.getFullYear()).padStart(4, '0');
+            const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+            const dd = String(parsed.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+          }
+        }
+        return parseDDMMYYYYToISO(raw);
+      }
+
+      function formatEntryDateTime(entryDateOrIso) {
+        const raw = String(entryDateOrIso || '').trim();
+        if (!raw) return 'Undated';
+        if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+          const dt = new Date(raw);
+          if (!isNaN(dt.getTime())) {
+            const weekday = dt.toLocaleDateString('en-GB', { weekday: 'short' });
+            const datePart = formatISODateToDDMMYYYY(raw);
+            const timePart = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            return `${weekday}, ${datePart} • ${timePart}`;
+          }
+        }
+        if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+          return formatISODateToDDMMYYYY(raw);
+        }
+        return raw;
+      }
+
       function parseDDMMYYYYToISO(input) {
         const raw = String(input || '').trim();
         const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
@@ -557,21 +600,21 @@
         `;
 
         document.getElementById('openAddOwedBtn').addEventListener('click', () => {
-          const today = todayDDMMYYYY();
+          const nowPickerVal = nowDateTimeLocalValue();
           openModal('Money Owed to You', `
             <form id="owedForm" class="space-y-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold mb-1">Person</label>
                 <input id="owedPerson" type="text" required placeholder="Who owes you?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
                   <input id="owedAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
-                  <input id="owedDate" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                  <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
+                  <input id="owedDate" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
                 </div>
               </div>
               <div>
@@ -587,11 +630,11 @@
             const person = document.getElementById('owedPerson').value.trim();
             const amount = parseFloat(document.getElementById('owedAmt').value);
             const rawDate = document.getElementById('owedDate').value;
-            const date = parseDDMMYYYYToISO(rawDate);
+            const date = parseDateTimeInputToISO(rawDate);
             const note = document.getElementById('owedNote').value.trim();
             if (!person || isNaN(amount) || amount <= 0) return;
             if (!date) {
-              showNotice('Please enter a valid date in DD/MM/YYYY format.');
+              showNotice('Please pick a valid date and time.');
               return;
             }
 
@@ -599,7 +642,7 @@
               id: 'owed_' + Date.now(),
               person,
               amount,
-              date,
+              date: rawDate || date,
               note,
               settled: false
             });
@@ -774,7 +817,7 @@
       }
 
       document.getElementById('openAddTxBtn').addEventListener('click', () => {
-        const today = todayDDMMYYYY();
+        const nowPickerVal = nowDateTimeLocalValue();
         const expCats = state.categories.expense.length ? state.categories.expense : ['General'];
         const accOptions = state.accounts.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
 
@@ -787,14 +830,14 @@
             </div>
             <input id="txTypeVal" type="hidden" value="expense" />
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 gap-2.5">
               <div>
                 <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
                 <input id="txAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
               </div>
               <div>
-                <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
-                <input id="txDt" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
+                <input id="txDt" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
               </div>
             </div>
 
@@ -868,7 +911,7 @@
           const type = modeInput.value;
           const amount = parseFloat(document.getElementById('txAmt').value);
           const rawDate = document.getElementById('txDt').value;
-          const date = parseDDMMYYYYToISO(rawDate);
+          const date = parseDateTimeInputToISO(rawDate);
           const title = document.getElementById('txTtl').value.trim();
           const accountId = document.getElementById('txFrom').value;
           const toAccountId = document.getElementById('txTo').value;
@@ -877,7 +920,7 @@
 
           if (!title || isNaN(amount) || amount <= 0) return;
           if (!date) {
-            showNotice('Please enter a valid date in DD/MM/YYYY format.');
+            showNotice('Please pick a valid date and time.');
             return;
           }
           if (type === 'transfer' && accountId === toAccountId) {
@@ -885,7 +928,7 @@
             return;
           }
 
-          const tx = { id: 'tx_' + Date.now(), type, amount, title, category, accountId, toAccountId, date, note };
+          const tx = { id: 'tx_' + Date.now(), type, amount, title, category, accountId, toAccountId, date: rawDate || date, note };
           state.transactions.unshift(tx);
           applyAccountEffect(tx);
           saveState();
@@ -1184,19 +1227,19 @@
         `;
 
         document.getElementById('openAddCashSpendBtn').addEventListener('click', () => {
-          const today = todayDDMMYYYY();
+          const nowPickerVal = nowDateTimeLocalValue();
           const cats = state.categories.expense.length ? state.categories.expense : ['General'];
 
           openModal('New Cash Spend', `
             <form id="cashSpendForm" class="space-y-3 text-sm">
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
                   <input id="csAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold mb-1">Date (DD/MM/YYYY)</label>
-                  <input id="csDate" type="text" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" value="${today}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
+                  <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
+                  <input id="csDate" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
                 </div>
               </div>
               <div>
@@ -1220,13 +1263,13 @@
             e.preventDefault();
             const amount = parseFloat(document.getElementById('csAmt').value);
             const rawDate = document.getElementById('csDate').value;
-            const date = parseDDMMYYYYToISO(rawDate);
+            const date = parseDateTimeInputToISO(rawDate);
             const title = document.getElementById('csTitle').value.trim();
             const category = document.getElementById('csCat').value;
             const note = document.getElementById('csNote').value.trim();
             if (!title || isNaN(amount) || amount <= 0) return;
             if (!date) {
-              showNotice('Please enter a valid date in DD/MM/YYYY format.');
+              showNotice('Please pick a valid date and time.');
               return;
             }
 
@@ -1237,7 +1280,7 @@
               amount,
               category,
               accountId: cashAcc.id,
-              date,
+              date: rawDate || date,
               note
             };
             state.transactions.unshift(tx);
