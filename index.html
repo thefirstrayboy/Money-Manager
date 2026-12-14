@@ -1386,10 +1386,58 @@
                 Import JSON
                 <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
               </label>
+              <button id="syncSnapshotBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Sync Snapshot</button>
               <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--expense);">Reset Data</button>
             </div>
           </div>
         `;
+
+        document.getElementById('syncSnapshotBtn').addEventListener('click', () => {
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+          openModal('Sync Snapshot Across Updates', `
+            <div class="space-y-3 text-xs">
+              <p class="dime-muted">Copy this code before updating or paste a code from a previous version to sync your data without re-entering transactions.</p>
+              <div>
+                <label class="block font-semibold mb-1">Your Current Data Code</label>
+                <textarea id="syncExportBox" rows="3" readonly class="w-full p-2.5 rounded-xl dime-subtle tabular-nums text-[11px]">${escapeHtml(encoded)}</textarea>
+                <button id="copySyncCodeBtn" type="button" class="mt-2 px-3 py-1.5 rounded-xl dime-subtle font-semibold cursor-pointer">Copy Sync Code</button>
+              </div>
+              <form id="syncImportForm" class="space-y-2 pt-2 border-t" style="border-color: var(--border-hairline);">
+                <label class="block font-semibold">Paste Sync Code to Restore</label>
+                <textarea id="syncImportBox" rows="3" placeholder="Paste sync code here..." class="w-full p-2.5 rounded-xl dime-subtle text-[11px]"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl text-white font-semibold cursor-pointer" style="background-color: var(--accent);">Apply Sync Code</button>
+              </form>
+            </div>
+          `);
+
+          document.getElementById('copySyncCodeBtn').addEventListener('click', () => {
+            const box = document.getElementById('syncExportBox');
+            if (!box) return;
+            box.select();
+            document.execCommand('copy');
+            showNotice('Sync code copied.');
+          });
+
+          document.getElementById('syncImportForm').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const rawCode = (document.getElementById('syncImportBox')?.value || '').trim();
+            if (!rawCode) return;
+            try {
+              const jsonStr = decodeURIComponent(escape(atob(rawCode)));
+              const parsed = JSON.parse(jsonStr);
+              state = { ...defaultData(), ...parsed };
+              applyTheme();
+              applyAppIcon();
+              saveState();
+              closeModal();
+              updateNav();
+              render();
+              showNotice('Synced data from snapshot.');
+            } catch {
+              showNotice('Invalid sync code.');
+            }
+          });
+        });
 
         document.getElementById('openProfileModalBtn').addEventListener('click', () => {
           let draftPhoto = prof.photo || '';
