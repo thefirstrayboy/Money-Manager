@@ -2,1600 +2,1885 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- iOS Home Screen Web App Configuration -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Dime" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='rupeeGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e5e7eb'/%3E%3Cstop offset='100%25' stop-color='%239ca3af'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='112' font-weight='bold' fill='url(%23rupeeGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
-  <title>Dime — Budget &amp; Expense Tracker</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="apple-mobile-web-app-title" content="SpendLog" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+  <title>SpendLog — Daily Expense Tracker</title>
+
+  <!-- Fraunces Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fraunces"', 'Georgia', 'serif'],
+          },
+          colors: {
+            iosBg: '#F2F2F7',
+            iosBgDark: '#000000',
+            iosCard: '#FFFFFF',
+            iosCardDark: '#1C1C1E',
+            iosSecondaryDark: '#2C2C2E',
+            iosBlue: '#007AFF',
+            iosBlueDark: '#0A84FF',
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    :root {
-      --bg-page: #f2f2f7;
-      --bg-card: #ffffff;
-      --bg-subtle: #e5e5ea;
-      --text-primary: #111111;
-      --text-secondary: #6e6e73;
-      --border-hairline: rgba(60, 60, 67, 0.14);
-      --accent: #0a84ff;
-      --expense: #ff453a;
-      --income: #30d158;
-      --transfer: #5e5ce6;
-    }
-
-    body.dark {
-      --bg-page: #000000;
-      --bg-card: #1c1c1e;
-      --bg-subtle: #2c2c2e;
-      --text-primary: #f5f5f7;
-      --text-secondary: #98989f;
-      --border-hairline: rgba(255, 255, 255, 0.14);
-    }
-
+    /* iOS Native Feel & Safe Area Handling */
     * {
       box-sizing: border-box;
-      font-family: 'Fraunces', Georgia, serif;
       -webkit-tap-highlight-color: transparent;
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+      font-family: 'Fraunces', Georgia, serif;
     }
 
     body {
-      margin: 0;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      padding-bottom: 96px;
+      padding-top: calc(env(safe-area-inset-top) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 136px);
     }
 
-    .dime-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      border-radius: 16px;
-    }
-
-    .dime-subtle {
-      background-color: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-
-    .dime-muted {
-      color: var(--text-secondary);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 16px;
-      }
-    }
-
-    .modal-backdrop.hidden {
+    /* Hide scrollbars on horizontal pill rows while keeping smooth touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-
-    .modal-sheet {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      border-radius: 22px 22px 0 0;
-      width: 100%;
-      max-width: 480px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    @media (min-width: 640px) {
-      .modal-sheet {
-        border-radius: 22px;
+    /* Smooth iOS bottom-sheet slide animation */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-sheet {
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Prevent iOS auto-zoom on input focus */
+    input, select, button, textarea {
+      font-size: 16px;
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    input, select {
+      font-size: 16px !important;
+    }
+
+    /* ==========================================
+       APPLE iOS LIQUID GLASS DOCK & SLIDING PILL
+       ========================================== */
+    .liquid-glass-dock {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(248, 248, 252, 0.58) 100%
+      );
+      backdrop-filter: blur(28px) saturate(210%);
+      -webkit-backdrop-filter: blur(28px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 14px 36px -6px rgba(0, 0, 0, 0.14),
+        0 4px 12px -2px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s cubic-bezier(0.32, 1.28, 0.45, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .liquid-glass-dock {
+        background: linear-gradient(
+          180deg,
+          rgba(44, 44, 48, 0.68) 0%,
+          rgba(26, 26, 30, 0.58) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow:
+          0 16px 40px -6px rgba(0, 0, 0, 0.65),
+          0 4px 14px -2px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0.5px rgba(255, 255, 255, 0.26),
+          inset 0 -1px 1px rgba(0, 0, 0, 0.35);
       }
     }
 
-    .stocks-chart-wrap {
-      position: relative;
-      touch-action: none;
-      user-select: none;
+    .liquid-glass-dock.is-pressed {
+      transform: scale(0.975);
     }
 
-    .stocks-scrub-line {
+    /* Refractive Floating Capsule Indicator */
+    .liquid-glass-pill {
       position: absolute;
-      top: 8px;
-      bottom: 24px;
-      width: 1px;
-      background: var(--accent);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
-
-    .stocks-scrub-dot {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      margin-left: -5px;
-      margin-top: -5px;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
       border-radius: 9999px;
-      background: var(--accent);
-      border: 2px solid var(--bg-card);
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(244, 246, 252, 0.84) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.1),
+        0 1px 3px rgba(0, 0, 0, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(0, 122, 255, 0.08);
+      transform-origin: center center;
+      will-change: transform, width;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .liquid-glass-pill {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.22) 0%,
+          rgba(255, 255, 255, 0.12) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        box-shadow:
+          0 6px 18px rgba(0, 0, 0, 0.45),
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
+          inset 0 -1.5px 2px rgba(10, 132, 255, 0.18);
+      }
+    }
+
+    .liquid-pill-spring {
+      transition:
+        transform 0.46s cubic-bezier(0.32, 1.28, 0.45, 1),
+        width 0.42s cubic-bezier(0.32, 1.28, 0.45, 1);
+    }
+
+    .liquid-pill-dragging {
+      transition: none !important;
+    }
+
+    /* Specular glass glow on the elevated Add button */
+    .liquid-add-btn {
+      background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
+      box-shadow:
+        0 10px 24px -4px rgba(0, 122, 255, 0.42),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .liquid-add-btn {
+        background: linear-gradient(180deg, #2994ff 0%, #0a84ff 100%);
+        box-shadow:
+          0 10px 26px -4px rgba(10, 132, 255, 0.45),
+          inset 0 1px 0.5px rgba(255, 255, 255, 0.38);
+      }
     }
   </style>
 </head>
-<body>
-  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-30 px-4 pt-4 pb-3 flex items-center justify-between backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 84%, transparent);">
-      <div>
-        <h1 id="pageTitle" class="text-2xl font-bold tracking-tight">Log</h1>
-        <p id="pageSubtitle" class="text-xs dime-muted">Budget &amp; Expense Tracker</p>
+<body class="bg-iosBg dark:bg-iosBgDark text-black dark:text-white font-sans min-h-screen select-none">
+
+  <!-- Main App Container -->
+  <div class="max-w-lg mx-auto px-4">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="min-w-0 pr-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-2xl font-bold tracking-tight leading-tight">Bank of Baroda</h1>
+          <span id="offlineBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <span id="offlineDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="offlineStatusText">Offline Saved</span>
+          </span>
+        </div>
+        <p class="text-xs font-semibold text-neutral-700 dark:text-neutral-300 mt-0.5 leading-snug">Personal Self-Operated Savings Account</p>
       </div>
-      <button id="openAddTxBtn" type="button" class="w-10 h-10 rounded-full text-white font-semibold text-xl flex items-center justify-center shadow cursor-pointer" style="background-color: var(--accent);" aria-label="Add Entry">
-        +
-      </button>
+
+      <!-- Bank of Baroda Official Logo -->
+      <div aria-label="Bank of Baroda" class="h-11 w-12 rounded-2xl bg-white dark:bg-iosCardDark flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 shrink-0 p-1.5">
+        <svg class="w-full h-full" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bank of Baroda Logo">
+          <defs>
+            <!-- Punch out the sunburst quarter-circle and radiating sun rays -->
+            <mask id="bobSunburstMask">
+              <rect width="120" height="100" fill="white" />
+              <!-- Bottom-left sun core cutout -->
+              <circle cx="14" cy="88" r="13" fill="black" />
+              <!-- 5 radiating sun rays -->
+              <line x1="14" y1="88" x2="36" y2="10" stroke="black" stroke-width="2.3" stroke-linecap="round" />
+              <line x1="14" y1="88" x2="55" y2="12" stroke="black" stroke-width="2.3" stroke-linecap="round" />
+              <line x1="14" y1="88" x2="72" y2="23" stroke="black" stroke-width="2.3" stroke-linecap="round" />
+              <line x1="14" y1="88" x2="67" y2="51" stroke="black" stroke-width="2.3" stroke-linecap="round" />
+              <line x1="14" y1="88" x2="64" y2="71" stroke="black" stroke-width="2.3" stroke-linecap="round" />
+            </mask>
+          </defs>
+          <g fill="#F25623">
+            <!-- Primary slanted 'B' body with sunburst rays -->
+            <path
+              mask="url(#bobSunburstMask)"
+              d="M11 76 L27 8 H58 C71 8 79 14.5 79 25.5 C79 34.5 72.5 41.5 61.5 44.2 C70 46.8 75 53.2 75 62.5 C75 76.5 63.5 85 45.5 85 H22 L11 76 Z"
+            />
+            <!-- Secondary outer 'B' ribbon shadow on the right and bottom -->
+            <path
+              d="M76 9.5 C90 10.5 98 17.5 98 28 C98 37.5 90.5 44.5 78.5 46.8 C91 49.5 98 56.5 98 66.5 C98 81 84 91.5 60 92.5 H22 V89.5 H56 C76 88.5 87.5 79.5 87.5 66.5 C87.5 56 80 49.5 66.5 47.2 C78.5 44.5 86 37.5 86 28 C86 18.5 80.5 12 72 10.2 Z"
+            />
+          </g>
+        </svg>
+      </div>
     </header>
 
-    <!-- Inline Notification Banner -->
-    <div id="noticeBar" class="hidden mx-4 mb-3 px-3.5 py-2.5 rounded-xl dime-card flex items-center justify-between gap-2 text-xs">
-      <span id="noticeMessage"></span>
-      <button id="dismissNotice" type="button" class="font-semibold underline cursor-pointer">Dismiss</button>
-    </div>
-
-    <!-- Main Tab Content -->
-    <main id="tabContent" class="flex-1 px-4 space-y-4"></main>
-
-    <!-- Bottom Tab Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-lg" style="background-color: color-mix(in srgb, var(--bg-card) 90%, transparent); border-color: var(--border-hairline); padding-bottom: env(safe-area-inset-bottom);">
-      <div class="max-w-md mx-auto grid grid-cols-5 py-1.5 px-0.5">
-        <button type="button" data-tab="log" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span class="text-[10px] font-semibold">Log</span>
-        </button>
-
-        <button type="button" data-tab="insights" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3v18m4-14v14m4-9v9M7 11v10M3 15v6" />
-          </svg>
-          <span class="text-[10px] font-semibold">Insights</span>
-        </button>
-
-        <button type="button" data-tab="owed" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          <span class="text-[10px] font-semibold">Owed</span>
-        </button>
-
-        <button type="button" data-tab="cash" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2 6a2 2 0 012-2h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm10 3a3 3 0 100 6 3 3 0 000-6zm-6 3h.01M18 12h.01" />
-          </svg>
-          <span class="text-[10px] font-semibold">Cash Spends</span>
-        </button>
-
-        <button type="button" data-tab="settings" class="tab-btn flex flex-col items-center py-1 rounded-xl cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="text-[10px] font-semibold">Settings</span>
-        </button>
+    <!-- Summary Cards: Today & This Month -->
+    <section class="grid grid-cols-2 gap-3 mb-4">
+      <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-4 shadow-sm border border-black/5 dark:border-white/5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Today's Spend</p>
+        <p id="todayTotalEl" class="text-2xl font-bold mt-1 tracking-tight tabular-nums">₹0</p>
+        <p id="todayCountEl" class="text-[11px] text-neutral-400 mt-1">0 transactions</p>
       </div>
-    </nav>
+
+      <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-4 shadow-sm border border-black/5 dark:border-white/5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">This Month</p>
+        <p id="monthTotalEl" class="text-2xl font-bold mt-1 tracking-tight tabular-nums">₹0</p>
+        <p id="monthLabelEl" class="text-[11px] text-neutral-400 mt-1">Current month</p>
+      </div>
+    </section>
+
+    <!-- Payment Method Breakdown Card -->
+    <section class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-4 shadow-sm border border-black/5 dark:border-white/5 mb-5">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">This Month by Mode</h2>
+        <span id="breakdownTotalLabel" class="text-xs font-medium text-neutral-400 tabular-nums">100%</span>
+      </div>
+
+      <!-- Segmented Stacked Progress Bar -->
+      <div class="w-full h-2.5 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden flex gap-0.5 mb-3.5" id="stackedBar">
+        <div id="bar-UPI" class="bg-violet-500 h-full transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-Cash" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-Debit Card" class="bg-sky-500 h-full transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-Online" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- 2x2 Breakdown Grid -->
+      <div class="grid grid-cols-2 gap-2.5" id="methodBreakdownGrid">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Transaction History Grouped by Date -->
+    <main id="transactionsContainer" class="space-y-4">
+      <!-- Grouped transaction lists rendered via JS -->
+    </main>
+
   </div>
 
-  <!-- Modal -->
-  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--border-hairline);">
-        <h2 id="modalTitle" class="text-base font-bold">Entry</h2>
-        <button id="closeModalBtn" type="button" class="text-xs font-semibold px-3 py-1 rounded-full dime-subtle cursor-pointer">Close</button>
-      </div>
-      <div id="modalContent"></div>
+  <!-- Floating Bottom Liquid Glass Navigation & Action Dock -->
+  <div class="fixed inset-x-0 z-30 pointer-events-none px-3.5" style="bottom: calc(env(safe-area-inset-bottom) + 12px);">
+    <div class="max-w-lg mx-auto flex flex-col items-end gap-2.5">
+
+      <!-- Elevated Floating Add Spend Pill Button -->
+      <button
+        onclick="openAddModal()"
+        class="pointer-events-auto liquid-add-btn flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-white font-semibold text-sm active:scale-95 transition-transform"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>Add Spend</span>
+      </button>
+
+      <!-- Apple Liquid Glass Category Dock -->
+      <nav
+        id="liquidDock"
+        aria-label="Payment mode filter"
+        class="pointer-events-auto liquid-glass-dock relative w-full rounded-full p-1 touch-none select-none"
+      >
+        <!-- Sliding Refractive Liquid Glass Capsule -->
+        <div id="liquidPill" class="liquid-glass-pill liquid-pill-spring"></div>
+
+        <!-- 6 Payment Mode & Owed Filter Tabs -->
+        <div id="filterPillsContainer" class="relative z-10 grid grid-cols-6 items-center">
+          <!-- Filter tabs rendered via JS -->
+        </div>
+      </nav>
+
     </div>
+  </div>
+
+  <!-- Bottom Sheet Modal: Add New Spend -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div onclick="closeAddModal()" class="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Sheet Content -->
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-iosBg dark:bg-iosCardDark rounded-t-3xl p-5 shadow-2xl animate-sheet border-t border-black/10 dark:border-white/10" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1.5 bg-neutral-300 dark:bg-neutral-600 rounded-full mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <button type="button" onclick="closeAddModal()" class="text-iosBlue dark:text-iosBlueDark font-medium text-base py-1 px-2">Cancel</button>
+        <h3 class="text-base font-bold">New Spend</h3>
+        <button type="button" onclick="saveTransaction()" class="text-iosBlue dark:text-iosBlueDark font-bold text-base py-1 px-2">Save</button>
+      </div>
+
+      <form id="spendForm" onsubmit="event.preventDefault(); saveTransaction();" class="space-y-4">
+        <!-- Amount Input -->
+        <div class="bg-iosCard dark:bg-iosSecondaryDark rounded-2xl p-4 flex items-center justify-center border border-black/5 dark:border-white/5">
+          <span class="text-3xl font-bold text-neutral-400 mr-1">₹</span>
+          <input
+            type="number"
+            id="amountInput"
+            inputmode="decimal"
+            step="0.01"
+            min="0.01"
+            placeholder="0"
+            required
+            class="w-44 text-center text-4xl font-bold bg-transparent border-none outline-none text-black dark:text-white tabular-nums"
+          />
+        </div>
+
+        <!-- Payment Method Selector Pills -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2 px-1">Payment Mode</label>
+          <div class="grid grid-cols-2 gap-2" id="modalMethodPills">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Category Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2 px-1">Category</label>
+          <div class="flex flex-wrap gap-2" id="modalCategoryPills">
+            <!-- Rendered by JS -->
+          </div>
+          <!-- Inline Custom Category Creator Row -->
+          <div id="customCategoryRow" class="hidden mt-2.5 flex items-center gap-2 bg-iosCard dark:bg-iosSecondaryDark p-2 rounded-2xl border border-iosBlue/30 dark:border-iosBlueDark/40">
+            <input
+              type="text"
+              id="customEmojiInput"
+              maxlength="4"
+              value="🏷️"
+              aria-label="Category emoji"
+              class="w-11 text-center py-1.5 rounded-xl bg-iosBg dark:bg-neutral-800 outline-none"
+            />
+            <input
+              type="text"
+              id="customCategoryInput"
+              maxlength="24"
+              placeholder="New tag (e.g., Coffee, Gym)..."
+              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); saveCustomCategory(); }"
+              class="flex-1 min-w-0 bg-transparent px-1.5 py-1 outline-none text-black dark:text-white placeholder-neutral-400"
+            />
+            <button
+              type="button"
+              onclick="saveCustomCategory()"
+              class="px-3.5 py-1.5 rounded-xl bg-iosBlue dark:bg-iosBlueDark text-white text-xs font-semibold shrink-0 active:scale-95 transition-transform"
+            >
+              Add
+            </button>
+            <button
+              type="button"
+              onclick="toggleCustomCategoryInput(false)"
+              aria-label="Cancel custom tag"
+              class="px-2 py-1.5 rounded-xl text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 text-xs font-semibold shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Note & Date Row -->
+        <div class="bg-iosCard dark:bg-iosSecondaryDark rounded-2xl divide-y divide-neutral-200 dark:divide-neutral-700 border border-black/5 dark:border-white/5 overflow-hidden">
+          <div class="flex items-center px-3.5 py-2.5">
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-400 w-20">Note</span>
+            <input type="text" id="noteInput" placeholder="Merchant, item, or UPI ref..." class="flex-1 bg-transparent outline-none text-black dark:text-white placeholder-neutral-400" />
+          </div>
+          <div class="flex items-center px-3.5 py-2.5">
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-400 w-20">Date</span>
+            <input type="date" id="dateInput" required class="flex-1 bg-transparent outline-none text-black dark:text-white" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-iosBlue dark:bg-iosBlueDark text-white font-semibold text-base shadow-md active:scale-[0.98] transition-transform">
+          Save Transaction
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Modal: Add Money Owed to You -->
+  <div id="owedModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeOwedModal()" class="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"></div>
+
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-iosBg dark:bg-iosCardDark rounded-t-3xl p-5 shadow-2xl animate-sheet border-t border-black/10 dark:border-white/10" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
+      <div class="w-10 h-1.5 bg-neutral-300 dark:bg-neutral-600 rounded-full mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <button type="button" onclick="closeOwedModal()" class="text-iosBlue dark:text-iosBlueDark font-medium text-base py-1 px-2">Cancel</button>
+        <h3 class="text-base font-bold">Add Owed Amount</h3>
+        <button type="button" onclick="saveOwedEntry()" class="text-iosBlue dark:text-iosBlueDark font-bold text-base py-1 px-2">Save</button>
+      </div>
+
+      <form id="owedForm" onsubmit="event.preventDefault(); saveOwedEntry();" class="space-y-4">
+        <!-- Amount Input -->
+        <div class="bg-iosCard dark:bg-iosSecondaryDark rounded-2xl p-4 flex items-center justify-center border border-black/5 dark:border-white/5">
+          <span class="text-3xl font-bold text-neutral-400 mr-1">₹</span>
+          <input
+            type="number"
+            id="owedAmountInput"
+            inputmode="decimal"
+            step="0.01"
+            min="0.01"
+            placeholder="0"
+            required
+            class="w-44 text-center text-4xl font-bold bg-transparent border-none outline-none text-black dark:text-white tabular-nums"
+          />
+        </div>
+
+        <!-- Person & Note -->
+        <div class="bg-iosCard dark:bg-iosSecondaryDark rounded-2xl divide-y divide-neutral-200 dark:divide-neutral-700 border border-black/5 dark:border-white/5 overflow-hidden">
+          <div class="flex items-center px-3.5 py-2.5">
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-400 w-20">Person</span>
+            <input type="text" id="owedPersonInput" required placeholder="Who owes you?" class="flex-1 bg-transparent outline-none text-black dark:text-white placeholder-neutral-400" />
+          </div>
+          <div class="flex items-center px-3.5 py-2.5">
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-400 w-20">Note</span>
+            <input type="text" id="owedNoteInput" placeholder="Dinner, cab, split bill..." class="flex-1 bg-transparent outline-none text-black dark:text-white placeholder-neutral-400" />
+          </div>
+          <div class="flex items-center px-3.5 py-2.5">
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-400 w-20">Date</span>
+            <input type="date" id="owedDateInput" required class="flex-1 bg-transparent outline-none text-black dark:text-white" />
+          </div>
+        </div>
+
+        <!-- Mode Used When Settled -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2 px-1">Settlement Mode</label>
+          <div class="grid grid-cols-2 gap-2" id="owedMethodPills">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-iosBlue dark:bg-iosBlueDark text-white font-semibold text-base shadow-md active:scale-[0.98] transition-transform">
+          Save Owed Entry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Modal: Backup, Export & Import -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeBackupModal()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-iosBg dark:bg-iosCardDark rounded-t-3xl p-5 shadow-2xl animate-sheet border-t border-black/10 dark:border-white/10" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
+      <div class="w-10 h-1.5 bg-neutral-300 dark:bg-neutral-600 rounded-full mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <span class="w-12"></span>
+        <h3 class="text-base font-bold">Data & Backup</h3>
+        <button type="button" onclick="closeBackupModal()" class="text-iosBlue dark:text-iosBlueDark font-semibold text-base py-1 px-2">Done</button>
+      </div>
+
+      <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-4 px-1 leading-relaxed">
+        Your spends are stored locally on this iPhone and work 100% offline. Export a backup periodically to save in your iPhone Files app.
+      </p>
+
+      <div class="space-y-2.5">
+        <button onclick="exportJSON()" class="w-full flex items-center justify-between bg-iosCard dark:bg-iosSecondaryDark p-4 rounded-2xl font-medium text-sm active:opacity-80 border border-black/5 dark:border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">{}</span>
+            <div class="text-left">
+              <div class="font-semibold">Download JSON Backup</div>
+              <div class="text-xs text-neutral-400">Full restore-ready file</div>
+            </div>
+          </div>
+          <span class="text-neutral-400">→</span>
+        </button>
+
+        <button onclick="exportCSV()" class="w-full flex items-center justify-between bg-iosCard dark:bg-iosSecondaryDark p-4 rounded-2xl font-medium text-sm active:opacity-80 border border-black/5 dark:border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">CSV</span>
+            <div class="text-left">
+              <div class="font-semibold">Export Excel / CSV</div>
+              <div class="text-xs text-neutral-400">Open in Numbers or Sheets</div>
+            </div>
+          </div>
+          <span class="text-neutral-400">→</span>
+        </button>
+
+        <label class="w-full flex items-center justify-between bg-iosCard dark:bg-iosSecondaryDark p-4 rounded-2xl font-medium text-sm active:opacity-80 cursor-pointer border border-black/5 dark:border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">↑</span>
+            <div class="text-left">
+              <div class="font-semibold">Import JSON Backup</div>
+              <div class="text-xs text-neutral-400">Restore previously saved spends</div>
+            </div>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+          <span class="text-neutral-400">→</span>
+        </label>
+      </div>
+
+      <!-- Delete Confirmation Area -->
+      <div class="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+        <button id="clearAllBtn" onclick="handleClearAll()" class="w-full py-3 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 font-semibold text-sm active:opacity-80">
+          Clear All Local Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900/90 dark:bg-white/95 text-white dark:text-black text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Saved!
   </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = 'dime_tracker_original_v1';
+    // ==========================================
+    // 1. CONSTANTS & CONFIGURATION
+    // ==========================================
+    const STORAGE_KEY = 'spendlog_inr_transactions_v1';
+    const CUSTOM_CATS_STORAGE_KEY = 'spendlog_inr_custom_categories_v1';
+    const OWED_STORAGE_KEY = 'spendlog_inr_owed_v1';
+    const DB_NAME = 'SpendLogOfflineDB';
+    const DB_VERSION = 1;
+    const DB_STORE = 'appState';
 
-      function escapeHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+    const PAYMENT_METHODS = [
+      {
+        id: 'UPI',
+        label: 'UPI',
+        dotClass: 'bg-violet-500',
+        colorClass: 'text-violet-600 dark:text-violet-400',
+        bgClass: 'bg-violet-500/15',
+        activeBorder: 'border-violet-500 bg-violet-500/10 text-violet-600 dark:text-violet-300',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" /></svg>`
+      },
+      {
+        id: 'Cash',
+        label: 'Cash',
+        dotClass: 'bg-emerald-500',
+        colorClass: 'text-emerald-600 dark:text-emerald-400',
+        bgClass: 'bg-emerald-500/15',
+        activeBorder: 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" /></svg>`
+      },
+      {
+        id: 'Debit Card',
+        label: 'Debit Card',
+        dotClass: 'bg-sky-500',
+        colorClass: 'text-sky-600 dark:text-sky-400',
+        bgClass: 'bg-sky-500/15',
+        activeBorder: 'border-sky-500 bg-sky-500/10 text-sky-600 dark:text-sky-300',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" /></svg>`
+      },
+      {
+        id: 'Online',
+        label: 'Online',
+        dotClass: 'bg-amber-500',
+        colorClass: 'text-amber-600 dark:text-amber-400',
+        bgClass: 'bg-amber-500/15',
+        activeBorder: 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-300',
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" /></svg>`
       }
+    ];
 
-      function defaultData() {
-        return {
-          activeTab: 'log',
-          darkMode: false,
-          currency: '₹',
-          appIconStyle: 'rupee_dark',
-          profile: {
-            photo: '',
-            name: '',
-            email: '',
-            phone: ''
-          },
-          insightsRange: 'month',
-          filterType: 'all',
-          search: '',
-          owedList: [],
-          accounts: [
-            { id: 'acc_checking', name: 'Checking', balance: 0 },
-            { id: 'acc_cash', name: 'Cash Wallet', balance: 0 },
-            { id: 'acc_savings', name: 'Savings', balance: 0 }
-          ],
-          categories: {
-            expense: ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills', 'Entertainment'],
-            income: ['Salary', 'Freelance', 'Allowance', 'Refund', 'Gift']
-          },
-          budgets: {
-            'Food & Dining': 4000,
-            'Groceries': 5000,
-            'Transport': 2000,
-            'Shopping': 3000
-          },
-          goals: [
-            { id: 'goal_1', name: 'Emergency Fund', saved: 25000, target: 60000 },
-            { id: 'goal_2', name: 'New Headphones', saved: 4500, target: 12000 }
-          ],
-          debts: [
-            { id: 'debt_1', name: 'Study Loan', remaining: 18000, total: 30000 }
-          ],
-          transactions: []
-        };
-      }
+    const DEFAULT_CATEGORIES = [
+      { id: 'Food & Dining', emoji: '🍽️' },
+      { id: 'Groceries', emoji: '🛒' },
+      { id: 'Transport', emoji: '🚕' },
+      { id: 'Bills & Recharge', emoji: '📱' },
+      { id: 'Shopping', emoji: '🛍️' },
+      { id: 'Other', emoji: '🧾' }
+    ];
 
-      let state = loadState();
+    const DOCK_TABS = [
+      { id: 'All', shortLabel: 'All' },
+      { id: 'UPI', shortLabel: 'UPI' },
+      { id: 'Cash', shortLabel: 'Cash' },
+      { id: 'Debit Card', shortLabel: 'Card' },
+      { id: 'Online', shortLabel: 'Online' },
+      { id: 'Owed', shortLabel: 'Owed' }
+    ];
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultData();
-          const parsed = JSON.parse(raw);
-          const def = defaultData();
-          return {
-            ...def,
-            ...parsed,
-            activeTab: ['log', 'insights', 'owed', 'cash', 'settings'].includes(parsed.activeTab)
-              ? parsed.activeTab
-              : (parsed.activeTab === 'plan' ? 'cash' : 'log'),
-            appIconStyle: ['rupee_dark', 'blue_pulse', 'emerald_vault'].includes(parsed.appIconStyle) ? parsed.appIconStyle : 'rupee_dark',
-            profile: {
-              photo: typeof parsed.profile?.photo === 'string' ? parsed.profile.photo : '',
-              name: typeof parsed.profile?.name === 'string' ? parsed.profile.name : '',
-              email: typeof parsed.profile?.email === 'string' ? parsed.profile.email : '',
-              phone: typeof parsed.profile?.phone === 'string' ? parsed.profile.phone : ''
-            },
-            owedList: Array.isArray(parsed.owedList) ? parsed.owedList : [],
-            categories: {
-              expense: Array.isArray(parsed.categories?.expense) ? parsed.categories.expense : def.categories.expense,
-              income: Array.isArray(parsed.categories?.income) ? parsed.categories.income : def.categories.income
-            },
-            budgets: typeof parsed.budgets === 'object' && parsed.budgets ? parsed.budgets : def.budgets,
-            goals: Array.isArray(parsed.goals) ? parsed.goals : def.goals,
-            debts: Array.isArray(parsed.debts) ? parsed.debts : def.debts,
-            accounts: Array.isArray(parsed.accounts) ? parsed.accounts : def.accounts,
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
-          };
-        } catch {
-          return defaultData();
-        }
-      }
+    // ==========================================
+    // 2. APPLICATION STATE & UTILITY HELPERS
+    // ==========================================
+    let transactions = [];
+    let customCategories = [];
+    let owedItems = [];
+    let activeFilter = 'All';
+    let selectedMethod = 'UPI';
+    let selectedOwedMethod = 'UPI';
+    let selectedCategory = DEFAULT_CATEGORIES[0].id;
+    let isAddingCustomCategory = false;
+    let pendingDeleteId = null;
+    let confirmClearArmed = false;
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-          showNotice('Could not save changes to local storage.');
-        }
-      }
+    let isDockDragging = false;
+    let dockStartX = 0;
+    let dockDownTab = null;
+    let pillStartLeft = 0;
+    let pillCurrentLeft = 0;
+    let pillCurrentWidth = 0;
+    let stretchResetTimer = null;
+    let toastTimer = null;
 
-      function showNotice(msg) {
-        const bar = document.getElementById('noticeBar');
-        document.getElementById('noticeMessage').textContent = msg;
-        bar.classList.remove('hidden');
-      }
+    function getTodayISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
 
-      document.getElementById('dismissNotice').addEventListener('click', () => {
-        document.getElementById('noticeBar').classList.add('hidden');
+    function formatINR(amount) {
+      const num = Number(amount) || 0;
+      const hasDecimals = Math.abs(num % 1) > 0.001;
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2
+      }).format(num);
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      const today = getTodayISO();
+      if (isoDate === today) return 'Today';
+
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dateObj = new Date(y, (m || 1) - 1, d || 1);
+      const yesterdayObj = new Date();
+      yesterdayObj.setDate(yesterdayObj.getDate() - 1);
+      const yStr = `${yesterdayObj.getFullYear()}-${String(yesterdayObj.getMonth() + 1).padStart(2, '0')}-${String(yesterdayObj.getDate()).padStart(2, '0')}`;
+      if (isoDate === yStr) return 'Yesterday';
+
+      return dateObj.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: dateObj.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined
       });
+    }
 
-      function formatMoney(val) {
-        const num = Number(val || 0);
-        const abs = Math.abs(num);
-        const str = abs.toLocaleString('en-IN', {
-          minimumFractionDigits: Number.isInteger(abs) ? 0 : 2,
-          maximumFractionDigits: 2
-        });
-        return `${num < 0 ? '-' : ''}${state.currency}${str}`;
-      }
+    function getAllCategories() {
+      return [...DEFAULT_CATEGORIES, ...customCategories];
+    }
 
-      function todayDDMMYYYY() {
-        const now = new Date();
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const yyyy = String(now.getFullYear());
-        return `${dd}/${mm}/${yyyy}`;
-      }
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
 
-      function nowDateTimeLocalValue() {
-        const now = new Date();
-        const yyyy = String(now.getFullYear()).padStart(4, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        const hh = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-      }
+    // ==========================================
+    // 4. STORAGE & PERSISTENCE (INDEXEDDB + LOCALSTORAGE)
+    // ==========================================
+    let idbInstance = null;
 
-      function parseDateTimeInputToISO(input) {
-        const raw = String(input || '').trim();
-        if (!raw) return null;
-        if (/^\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2})?)?$/.test(raw)) {
-          const parsed = new Date(raw.replace(' ', 'T'));
-          if (!isNaN(parsed.getTime())) {
-            const yyyy = String(parsed.getFullYear()).padStart(4, '0');
-            const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-            const dd = String(parsed.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-          }
+    function openOfflineDB() {
+      return new Promise((resolve) => {
+        if (idbInstance) {
+          resolve(idbInstance);
+          return;
         }
-        return parseDDMMYYYYToISO(raw);
-      }
-
-      function formatEntryDateTime(entryDateOrIso) {
-        const raw = String(entryDateOrIso || '').trim();
-        if (!raw) return 'Undated';
-        if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) {
-          const dt = new Date(raw);
-          if (!isNaN(dt.getTime())) {
-            const weekday = dt.toLocaleDateString('en-GB', { weekday: 'short' });
-            const datePart = formatISODateToDDMMYYYY(raw);
-            const timePart = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-            return `${weekday}, ${datePart} • ${timePart}`;
-          }
+        if (!('indexedDB' in window)) {
+          resolve(null);
+          return;
         }
-        if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-          return formatISODateToDDMMYYYY(raw);
-        }
-        return raw;
-      }
-
-      function parseDDMMYYYYToISO(input) {
-        const raw = String(input || '').trim();
-        const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
-        if (!match) return null;
-        const dd = Number(match[1]);
-        const mm = Number(match[2]);
-        const yyyy = Number(match[3]);
-        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
-        const test = new Date(Date.UTC(yyyy, mm - 1, dd));
-        if (
-          test.getUTCFullYear() !== yyyy ||
-          test.getUTCMonth() !== mm - 1 ||
-          test.getUTCDate() !== dd
-        ) {
-          return null;
-        }
-        return `${String(yyyy).padStart(4, '0')}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
-      }
-
-      function formatISODateToDDMMYYYY(isoDate) {
-        const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoDate || '').trim());
-        if (!match) return String(isoDate || '');
-        return `${match[3]}/${match[2]}/${match[1]}`;
-      }
-
-      function applyTheme() {
-        document.body.classList.toggle('dark', Boolean(state.darkMode));
-      }
-
-      function getAppIconSvgDataUri(styleKey) {
-        if (styleKey === 'blue_pulse') {
-          return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230a84ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%230b1220'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='110' font-weight='bold' fill='url(%23bGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
-        }
-        if (styleKey === 'emerald_vault') {
-          return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='eGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236ee7b7'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23071912'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='110' font-weight='bold' fill='url(%23eGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
-        }
-        return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='rupeeGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23e5e7eb'/%3E%3Cstop offset='100%25' stop-color='%239ca3af'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ctext x='90' y='124' text-anchor='middle' font-family='Times New Roman, Times, serif' font-size='112' font-weight='bold' fill='url(%23rupeeGrad)'%3E%E2%82%B9%3C/text%3E%3C/svg%3E";
-      }
-
-      function applyAppIcon() {
-        const key = state.appIconStyle || 'rupee_dark';
-        const svgUri = getAppIconSvgDataUri(key);
-
-        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
-        if (!appleLink) {
-          appleLink = document.createElement('link');
-          appleLink.setAttribute('rel', 'apple-touch-icon');
-          document.head.appendChild(appleLink);
-        }
-
-        let favLink = document.querySelector('link[rel="icon"]');
-        if (!favLink) {
-          favLink = document.createElement('link');
-          favLink.setAttribute('rel', 'icon');
-          favLink.setAttribute('type', 'image/png');
-          document.head.appendChild(favLink);
-        }
-
-        // Set SVG immediately as fallback, then rasterize to PNG for iOS/Safari reliability
-        appleLink.setAttribute('href', svgUri);
-        favLink.setAttribute('href', svgUri);
-
         try {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = 180;
-              canvas.height = 180;
-              const ctx = canvas.getContext('2d');
-              if (!ctx) return;
-              ctx.clearRect(0, 0, 180, 180);
-              ctx.drawImage(img, 0, 0, 180, 180);
-              const pngUri = canvas.toDataURL('image/png');
-              if (pngUri && pngUri.startsWith('data:image/png')) {
-                appleLink.setAttribute('href', pngUri);
-                favLink.setAttribute('href', pngUri);
-              }
-            } catch {
-              // Keep SVG data URI if canvas export is restricted
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
             }
           };
-          img.src = svgUri;
-        } catch {
-          // Keep SVG data URI fallback
+          req.onsuccess = () => {
+            idbInstance = req.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
         }
-      }
-
-      function openModal(title, html) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalContent').innerHTML = html;
-        document.getElementById('modalBackdrop').classList.remove('hidden');
-      }
-
-      function closeModal() {
-        document.getElementById('modalBackdrop').classList.add('hidden');
-        document.getElementById('modalContent').innerHTML = '';
-      }
-
-      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'modalBackdrop') closeModal();
       });
+    }
 
-      function switchTab(tab) {
-        state.activeTab = tab;
-        saveState();
-        updateNav();
-        render();
-      }
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    async function writeToIndexedDB(key, value) {
+      const db = await openOfflineDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          const store = tx.objectStore(DB_STORE);
+          store.put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
       });
+    }
 
-      function updateNav() {
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          const active = btn.dataset.tab === state.activeTab;
-          btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
-          btn.style.backgroundColor = active ? 'var(--bg-subtle)' : 'transparent';
-        });
+    async function readFromIndexedDB(key) {
+      const db = await openOfflineDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
 
-        const titleEl = document.getElementById('pageTitle');
-        const subEl = document.getElementById('pageSubtitle');
-        if (state.activeTab === 'log') {
-          titleEl.textContent = 'Bank of Baroda';
-          subEl.textContent = 'Self-Operated Savings Account';
-        } else if (state.activeTab === 'insights') {
-          titleEl.textContent = 'Insights';
-          subEl.textContent = 'Spending & Category Breakdown';
-        } else if (state.activeTab === 'owed') {
-          titleEl.textContent = 'Owed';
-          subEl.textContent = 'Money People Owe You';
-        } else if (state.activeTab === 'cash') {
-          titleEl.textContent = 'Cash Spends';
-          subEl.textContent = 'Cash Wallet Expenses';
+    function updateOfflineIndicator() {
+      const textEl = document.getElementById('offlineStatusText');
+      const dotEl = document.getElementById('offlineDot');
+      if (!textEl || !dotEl) return;
+
+      const isOnline = navigator.onLine;
+      if (isOnline) {
+        textEl.textContent = 'Saved Offline';
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else {
+        textEl.textContent = 'Offline • Saved Locally';
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      }
+    }
+
+    function loadTransactions() {
+      try {
+        const rawOwed = localStorage.getItem(OWED_STORAGE_KEY);
+        if (rawOwed) {
+          const parsedOwed = JSON.parse(rawOwed);
+          owedItems = Array.isArray(parsedOwed)
+            ? parsedOwed.filter(item => item && item.id && !item.settled)
+            : [];
         } else {
-          titleEl.textContent = 'Settings';
-          subEl.textContent = 'Appearance, App Icon & Data';
+          owedItems = [];
         }
+      } catch (e) {
+        console.error('Failed to read owed items:', e);
+        owedItems = [];
       }
 
-      function getAccountName(id) {
-        return state.accounts.find((a) => a.id === id)?.name || 'Account';
+      try {
+        const rawCats = localStorage.getItem(CUSTOM_CATS_STORAGE_KEY);
+        if (rawCats) {
+          const parsedCats = JSON.parse(rawCats);
+          if (Array.isArray(parsedCats)) {
+            customCategories = parsedCats.filter(c => c && c.id).map(c => ({
+              id: String(c.id),
+              emoji: c.emoji || '🏷️',
+              isCustom: true
+            }));
+          }
+        }
+      } catch (e) {
+        console.error('Failed to read custom categories:', e);
+        customCategories = [];
       }
 
-      function currentMonthPrefix() {
-        const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Remove any default sample entries if still present
+          transactions = Array.isArray(parsed)
+            ? parsed.filter(tx => tx && tx.id !== 'sample-1' && tx.id !== 'sample-2')
+            : [];
+          if (Array.isArray(parsed) && transactions.length !== parsed.length) {
+            persistTransactions();
+          }
+        } else {
+          transactions = [];
+          persistTransactions();
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+        transactions = [];
+      }
+    }
+
+    async function hydrateFromIndexedDBIfNeeded() {
+      const [idbTx, idbCats, idbOwed] = await Promise.all([
+        readFromIndexedDB(STORAGE_KEY),
+        readFromIndexedDB(CUSTOM_CATS_STORAGE_KEY),
+        readFromIndexedDB(OWED_STORAGE_KEY)
+      ]);
+
+      let changed = false;
+
+      if (Array.isArray(idbTx) && transactions.length === 0 && idbTx.length > 0) {
+        transactions = idbTx.filter(tx => tx && tx.id !== 'sample-1' && tx.id !== 'sample-2');
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); } catch (e) {}
+        changed = true;
       }
 
-      function render() {
-        const container = document.getElementById('tabContent');
-        if (state.activeTab === 'log') renderLog(container);
-        else if (state.activeTab === 'insights') renderInsights(container);
-        else if (state.activeTab === 'owed') renderOwed(container);
-        else if (state.activeTab === 'cash') renderCashSpends(container);
-        else renderSettings(container);
+      if (Array.isArray(idbCats) && customCategories.length === 0 && idbCats.length > 0) {
+        customCategories = idbCats.filter(c => c && c.id).map(c => ({
+          id: String(c.id),
+          emoji: c.emoji || '🏷️',
+          isCustom: true
+        }));
+        try { localStorage.setItem(CUSTOM_CATS_STORAGE_KEY, JSON.stringify(customCategories)); } catch (e) {}
+        changed = true;
       }
 
-      function renderOwed(container) {
-        const openItems = state.owedList.filter((item) => !item.settled);
-        const settledItems = state.owedList.filter((item) => item.settled);
-        const totalOwed = openItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      if (Array.isArray(idbOwed) && owedItems.length === 0 && idbOwed.length > 0) {
+        owedItems = idbOwed.filter(item => item && item.id && !item.settled);
+        try { localStorage.setItem(OWED_STORAGE_KEY, JSON.stringify(owedItems)); } catch (e) {}
+        changed = true;
+      }
 
-        container.innerHTML = `
-          <div class="dime-card p-4 flex items-center justify-between">
-            <div>
-              <div class="text-xs dime-muted">Total Owed to You</div>
-              <div class="text-xl font-bold tabular-nums mt-0.5" style="color: var(--accent);">${formatMoney(totalOwed)}</div>
+      if (changed) {
+        renderAll();
+      }
+    }
+
+    function persistTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        localStorage.setItem(CUSTOM_CATS_STORAGE_KEY, JSON.stringify(customCategories));
+        localStorage.setItem(OWED_STORAGE_KEY, JSON.stringify(owedItems));
+      } catch (e) {
+        showToast('Storage error — export a backup');
+      }
+
+      // Mirror every update to IndexedDB so offline changes survive even if iOS evicts localStorage
+      writeToIndexedDB(STORAGE_KEY, transactions);
+      writeToIndexedDB(CUSTOM_CATS_STORAGE_KEY, customCategories);
+      writeToIndexedDB(OWED_STORAGE_KEY, owedItems);
+      updateOfflineIndicator();
+    }
+
+    // ==========================================
+    // 5. RENDERING ENGINE
+    // ==========================================
+    function renderAll() {
+      renderHeaderAndSummary();
+      renderFilterPills();
+      renderTransactionList();
+    }
+
+    function renderHeaderAndSummary() {
+      const todayISO = getTodayISO();
+      const currentMonthPrefix = todayISO.slice(0, 7); // YYYY-MM
+
+      const now = new Date();
+      document.getElementById('monthLabelEl').textContent = now.toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      // Calculate Today & Month totals
+      let todayTotal = 0;
+      let todayCount = 0;
+      let monthTotal = 0;
+
+      const methodTotals = {
+        'UPI': 0,
+        'Cash': 0,
+        'Debit Card': 0,
+        'Online': 0
+      };
+
+      transactions.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.date === todayISO) {
+          todayTotal += amt;
+          todayCount += 1;
+        }
+        if (tx.date && tx.date.startsWith(currentMonthPrefix)) {
+          monthTotal += amt;
+          if (methodTotals[tx.method] !== undefined) {
+            methodTotals[tx.method] += amt;
+          }
+        }
+      });
+
+      document.getElementById('todayTotalEl').textContent = formatINR(todayTotal);
+      document.getElementById('todayCountEl').textContent = `${todayCount} transaction${todayCount === 1 ? '' : 's'}`;
+      document.getElementById('monthTotalEl').textContent = formatINR(monthTotal);
+
+      // Update Breakdown Bar & Grid
+      const grid = document.getElementById('methodBreakdownGrid');
+      grid.innerHTML = PAYMENT_METHODS.map(m => {
+        const val = methodTotals[m.id] || 0;
+        const pct = monthTotal > 0 ? Math.round((val / monthTotal) * 100) : 0;
+        const barEl = document.getElementById(`bar-${m.id}`);
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        return `
+          <div onclick="setFilter('${m.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-iosBg/70 dark:bg-iosSecondaryDark/70 active:scale-[0.98] transition-transform cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${m.dotClass}"></span>
+              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300 truncate">${m.label}</span>
             </div>
-            <button id="openAddOwedBtn" type="button" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--accent);">+ Add Owed</button>
+            <span class="text-xs font-bold tabular-nums ml-1">${formatINR(val)}</span>
           </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-semibold dime-muted px-1">Pending (${openItems.length})</div>
-            ${openItems.length === 0 ? `
-              <div class="dime-card p-5 text-center text-xs dime-muted">No one currently owes you money.</div>
-            ` : `
-              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
-                ${openItems.map((item) => `
-                  <div class="p-3 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-sm font-semibold truncate">${escapeHtml(item.person)}</div>
-                      <div class="text-xs dime-muted truncate">${escapeHtml(formatISODateToDDMMYYYY(item.date))}${item.note ? ` • ${escapeHtml(item.note)}` : ''}</div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="text-sm font-bold tabular-nums" style="color: var(--income);">${formatMoney(item.amount)}</span>
-                      <button type="button" data-settle-owed="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg dime-subtle text-[11px] font-semibold cursor-pointer">Settle</button>
-                      <button type="button" data-del-owed="${escapeHtml(item.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-
-          ${settledItems.length > 0 ? `
-            <div class="space-y-2">
-              <div class="text-xs font-semibold dime-muted px-1">Settled (${settledItems.length})</div>
-              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
-                ${settledItems.map((item) => `
-                  <div class="p-3 flex items-center justify-between gap-2 opacity-70">
-                    <div class="min-w-0">
-                      <div class="text-sm font-semibold truncate line-through">${escapeHtml(item.person)}</div>
-                      <div class="text-xs dime-muted truncate">${escapeHtml(formatISODateToDDMMYYYY(item.date))}${item.note ? ` • ${escapeHtml(item.note)}` : ''}</div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="text-xs font-bold tabular-nums">${formatMoney(item.amount)}</span>
-                      <button type="button" data-unsettle-owed="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg dime-subtle text-[11px] font-semibold cursor-pointer">Reopen</button>
-                      <button type="button" data-del-owed="${escapeHtml(item.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
         `;
+      }).join('');
+    }
 
-        document.getElementById('openAddOwedBtn').addEventListener('click', () => {
-          const nowPickerVal = nowDateTimeLocalValue();
-          openModal('Money Owed to You', `
-            <form id="owedForm" class="space-y-3 text-sm">
-              <div>
-                <label class="block text-xs font-semibold mb-1">Person</label>
-                <input id="owedPerson" type="text" required placeholder="Who owes you?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
-              <div class="grid grid-cols-1 gap-2.5">
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
-                  <input id="owedAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
-                  <input id="owedDate" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Note (optional)</label>
-                <input id="owedNote" type="text" placeholder="e.g., cab fare, lunch" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Owed Log</button>
-            </form>
-          `);
+    function renderFilterPills() {
+      const container = document.getElementById('filterPillsContainer');
 
-          document.getElementById('owedForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const person = document.getElementById('owedPerson').value.trim();
-            const amount = parseFloat(document.getElementById('owedAmt').value);
-            const rawDate = document.getElementById('owedDate').value;
-            const date = parseDateTimeInputToISO(rawDate);
-            const note = document.getElementById('owedNote').value.trim();
-            if (!person || isNaN(amount) || amount <= 0) return;
-            if (!date) {
-              showNotice('Please pick a valid date and time.');
-              return;
-            }
-
-            state.owedList.unshift({
-              id: 'owed_' + Date.now(),
-              person,
-              amount,
-              date: rawDate || date,
-              note,
-              settled: false
-            });
-            saveState();
-            closeModal();
-            render();
-            showNotice('Owed entry added.');
-          });
-        });
-
-        container.querySelectorAll('[data-settle-owed]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = state.owedList.find((x) => x.id === btn.dataset.settleOwed);
-            if (target) {
-              target.settled = true;
-              saveState();
-              render();
-            }
-          });
-        });
-
-        container.querySelectorAll('[data-unsettle-owed]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = state.owedList.find((x) => x.id === btn.dataset.unsettleOwed);
-            if (target) {
-              target.settled = false;
-              saveState();
-              render();
-            }
-          });
-        });
-
-        container.querySelectorAll('[data-del-owed]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.owedList = state.owedList.filter((x) => x.id !== btn.dataset.delOwed);
-            saveState();
-            render();
-          });
-        });
-      }
-
-      function renderLog(container) {
-        const totalSpent = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const totalIncome = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const totalBalance = state.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
-
-        const filtered = state.transactions.filter((t) => {
-          const matchType = state.filterType === 'all' || t.type === state.filterType;
-          const q = state.search.trim().toLowerCase();
-          const matchText =
-            !q ||
-            String(t.title || '').toLowerCase().includes(q) ||
-            String(t.category || '').toLowerCase().includes(q) ||
-            String(t.note || '').toLowerCase().includes(q);
-          return matchType && matchText;
-        });
-
-        const grouped = {};
-        filtered.forEach((tx) => {
-          const d = tx.date || 'Undated';
-          if (!grouped[d]) grouped[d] = [];
-          grouped[d].push(tx);
-        });
-        const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-
-        container.innerHTML = `
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Total Balance</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5">${formatMoney(totalBalance)}</div>
-            </div>
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Spent (All Time)</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(totalSpent)}</div>
-            </div>
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Income (All Time)</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--income);">${formatMoney(totalIncome)}</div>
-            </div>
-          </div>
-
-          <div class="flex gap-2">
-            <select id="logFilter" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold">
-              <option value="all" ${state.filterType === 'all' ? 'selected' : ''}>All</option>
-              <option value="expense" ${state.filterType === 'expense' ? 'selected' : ''}>Expenses</option>
-              <option value="income" ${state.filterType === 'income' ? 'selected' : ''}>Income</option>
-              <option value="transfer" ${state.filterType === 'transfer' ? 'selected' : ''}>Transfers</option>
-            </select>
-            <input id="logSearch" type="text" value="${escapeHtml(state.search)}" placeholder="Search entries..." class="flex-1 px-3 py-2 rounded-xl dime-subtle text-xs" />
-          </div>
-
-          ${dates.length === 0 ? `
-            <div class="dime-card p-6 text-center text-xs dime-muted">No transactions match this filter. Tap + to add one.</div>
-          ` : dates.map((d) => `
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold dime-muted px-1">${escapeHtml(d === 'Undated' ? d : formatISODateToDDMMYYYY(d))}</div>
-              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
-                ${grouped[d].map((tx) => {
-                  const color = tx.type === 'income' ? 'var(--income)' : tx.type === 'expense' ? 'var(--expense)' : 'var(--transfer)';
-                  const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
-                  const acctLabel = tx.type === 'transfer'
-                    ? `${getAccountName(tx.accountId)} → ${getAccountName(tx.toAccountId)}`
-                    : `${tx.category} • ${getAccountName(tx.accountId)}`;
-                  return `
-                    <div class="p-3 flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="text-sm font-semibold truncate">${escapeHtml(tx.title)}</div>
-                        <div class="text-xs dime-muted truncate">${escapeHtml(acctLabel)}${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}</div>
-                      </div>
-                      <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="text-sm font-bold tabular-nums" style="color: ${color};">${sign}${formatMoney(tx.amount)}</span>
-                        <button type="button" data-del-tx="${escapeHtml(tx.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `).join('')}
+      container.innerHTML = DOCK_TABS.map((tab, idx) => {
+        const isActive = activeFilter === tab.id;
+        return `
+          <button
+            type="button"
+            data-filter="${tab.id}"
+            data-index="${idx}"
+            class="dock-tab-btn relative py-2.5 px-0.5 text-center text-[11px] font-semibold tracking-tight transition-colors duration-200 truncate ${
+              isActive
+                ? 'text-iosBlue dark:text-white font-bold'
+                : 'text-neutral-600 dark:text-neutral-300'
+            }"
+          >
+            ${tab.shortLabel}
+          </button>
         `;
+      }).join('');
 
-        document.getElementById('logFilter').addEventListener('change', (e) => {
-          state.filterType = e.target.value;
-          saveState();
-          render();
-        });
+      requestAnimationFrame(() => updateLiquidPillPosition(false));
+    }
 
-        document.getElementById('logSearch').addEventListener('input', (e) => {
-          state.search = e.target.value;
-          saveState();
-          render();
-        });
+    function updateLiquidPillPosition(animate = true, stretchFactor = 1) {
+      const dock = document.getElementById('liquidDock');
+      const pill = document.getElementById('liquidPill');
+      const activeBtn = dock ? dock.querySelector(`.dock-tab-btn[data-filter="${activeFilter}"]`) : null;
+      if (!dock || !pill || !activeBtn) return;
 
-        container.querySelectorAll('[data-del-tx]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delTx;
-            const tx = state.transactions.find((t) => t.id === id);
-            if (tx) revertAccountEffect(tx);
-            state.transactions = state.transactions.filter((t) => t.id !== id);
-            saveState();
-            render();
-          });
-        });
+      const targetLeft = activeBtn.offsetLeft + 4;
+      const targetWidth = activeBtn.offsetWidth;
+
+      pillCurrentLeft = targetLeft;
+      pillCurrentWidth = targetWidth;
+
+      if (animate) {
+        pill.classList.add('liquid-pill-spring');
+      } else {
+        pill.classList.remove('liquid-pill-spring');
       }
 
-      function applyAccountEffect(tx) {
-        const amt = Number(tx.amount || 0);
-        const fromAcc = state.accounts.find((a) => a.id === tx.accountId);
-        if (tx.type === 'expense' && fromAcc) {
-          fromAcc.balance = Number(fromAcc.balance || 0) - amt;
-        } else if (tx.type === 'income' && fromAcc) {
-          fromAcc.balance = Number(fromAcc.balance || 0) + amt;
-        } else if (tx.type === 'transfer') {
-          const toAcc = state.accounts.find((a) => a.id === tx.toAccountId);
-          if (fromAcc) fromAcc.balance = Number(fromAcc.balance || 0) - amt;
-          if (toAcc) toAcc.balance = Number(toAcc.balance || 0) + amt;
-        }
+      pill.style.width = `${targetWidth}px`;
+      pill.style.transform = `translate3d(${targetLeft}px, 0, 0) scaleX(${stretchFactor}) scaleY(${stretchFactor > 1 ? 0.94 : 1})`;
+
+      if (stretchFactor !== 1) {
+        clearTimeout(stretchResetTimer);
+        stretchResetTimer = setTimeout(() => {
+          pill.style.transform = `translate3d(${pillCurrentLeft}px, 0, 0) scaleX(1) scaleY(1)`;
+        }, 160);
       }
+    }
 
-      function revertAccountEffect(tx) {
-        const amt = Number(tx.amount || 0);
-        const fromAcc = state.accounts.find((a) => a.id === tx.accountId);
-        if (tx.type === 'expense' && fromAcc) {
-          fromAcc.balance = Number(fromAcc.balance || 0) + amt;
-        } else if (tx.type === 'income' && fromAcc) {
-          fromAcc.balance = Number(fromAcc.balance || 0) - amt;
-        } else if (tx.type === 'transfer') {
-          const toAcc = state.accounts.find((a) => a.id === tx.toAccountId);
-          if (fromAcc) fromAcc.balance = Number(fromAcc.balance || 0) + amt;
-          if (toAcc) toAcc.balance = Number(toAcc.balance || 0) - amt;
+    function setupLiquidDockGestures() {
+      const dock = document.getElementById('liquidDock');
+      const pill = document.getElementById('liquidPill');
+      if (!dock || !pill) return;
+
+      const getTabButtons = () => Array.from(dock.querySelectorAll('.dock-tab-btn'));
+
+      dock.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.dock-tab-btn');
+        if (!btn) return;
+
+        isDockDragging = true;
+        dockStartX = e.clientX;
+        dockDownTab = btn;
+        dock.classList.add('is-pressed');
+        try {
+          dock.setPointerCapture(e.pointerId);
+        } catch (err) {}
+
+        // Sync starting metrics from current active pill
+        const activeBtn = dock.querySelector(`.dock-tab-btn[data-filter="${activeFilter}"]`) || btn;
+        pillStartLeft = activeBtn.offsetLeft + 4;
+        pillCurrentLeft = pillStartLeft;
+        pillCurrentWidth = activeBtn.offsetWidth;
+      });
+
+      dock.addEventListener('pointermove', (e) => {
+        if (!isDockDragging) return;
+        const deltaX = e.clientX - dockStartX;
+
+        // Only engage free-scrubbing once finger moves past a tiny tap threshold
+        if (Math.abs(deltaX) < 4) return;
+
+        pill.classList.remove('liquid-pill-spring');
+        pill.classList.add('liquid-pill-dragging');
+
+        const buttons = getTabButtons();
+        if (!buttons.length) return;
+
+        const minLeft = buttons[0].offsetLeft + 4;
+        const lastBtn = buttons[buttons.length - 1];
+        const maxLeft = lastBtn.offsetLeft + 4;
+
+        // Rubber-band resistance past edges
+        let rawLeft = pillStartLeft + deltaX;
+        if (rawLeft < minLeft) {
+          rawLeft = minLeft - (minLeft - rawLeft) * 0.25;
+        } else if (rawLeft > maxLeft) {
+          rawLeft = maxLeft + (rawLeft - maxLeft) * 0.25;
         }
-      }
 
-      document.getElementById('openAddTxBtn').addEventListener('click', () => {
-        const nowPickerVal = nowDateTimeLocalValue();
-        const expCats = state.categories.expense.length ? state.categories.expense : ['General'];
-        const accOptions = state.accounts.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+        pillCurrentLeft = rawLeft;
 
-        openModal('New Entry', `
-          <form id="newTxForm" class="space-y-3 text-sm">
-            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl dime-subtle">
-              <button type="button" data-tx-mode="expense" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Expense</button>
-              <button type="button" data-tx-mode="income" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Income</button>
-              <button type="button" data-tx-mode="transfer" class="tx-mode-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Transfer</button>
-            </div>
-            <input id="txTypeVal" type="hidden" value="expense" />
+        // Dynamic velocity-based liquid stretch
+        const velocityStretch = Math.min(1.14, 1 + Math.abs(e.movementX || 0) * 0.006);
+        pill.style.transform = `translate3d(${rawLeft}px, 0, 0) scaleX(${velocityStretch}) scaleY(${2 - velocityStretch})`;
 
-            <div class="grid grid-cols-1 gap-2.5">
-              <div>
-                <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
-                <input id="txAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
-                <input id="txDt" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-              </div>
-            </div>
+        // Highlight whichever tab sits under the pill center in real time
+        const pillCenter = rawLeft + pillCurrentWidth / 2;
+        let closestBtn = buttons[0];
+        let smallestDist = Infinity;
 
-            <div>
-              <label class="block text-xs font-semibold mb-1">Title</label>
-              <input id="txTtl" type="text" required placeholder="What was this for?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-            </div>
-
-            <div id="txCatRow">
-              <label class="block text-xs font-semibold mb-1">Category</label>
-              <select id="txCat" class="w-full px-3 py-2 rounded-xl dime-subtle">
-                ${expCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label id="txFromLabel" class="block text-xs font-semibold mb-1">Account</label>
-                <select id="txFrom" class="w-full px-3 py-2 rounded-xl dime-subtle">${accOptions}</select>
-              </div>
-              <div id="txToCol" class="hidden">
-                <label class="block text-xs font-semibold mb-1">To Account</label>
-                <select id="txTo" class="w-full px-3 py-2 rounded-xl dime-subtle">${accOptions}</select>
-              </div>
-            </div>
-
-            <div>
-              <input id="txNt" type="text" placeholder="Note (optional)" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-            </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Entry</button>
-          </form>
-        `);
-
-        const modeInput = document.getElementById('txTypeVal');
-        const catRow = document.getElementById('txCatRow');
-        const catSelect = document.getElementById('txCat');
-        const fromLabel = document.getElementById('txFromLabel');
-        const toCol = document.getElementById('txToCol');
-
-        function setMode(mode) {
-          modeInput.value = mode;
-          document.querySelectorAll('.tx-mode-btn').forEach((b) => {
-            const active = b.dataset.txMode === mode;
-            b.style.backgroundColor = active ? 'var(--bg-card)' : 'transparent';
-            b.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
-          });
-
-          if (mode === 'transfer') {
-            catRow.classList.add('hidden');
-            fromLabel.textContent = 'From Account';
-            toCol.classList.remove('hidden');
-          } else {
-            catRow.classList.remove('hidden');
-            fromLabel.textContent = 'Account';
-            toCol.classList.add('hidden');
-            const list = mode === 'income'
-              ? (state.categories.income.length ? state.categories.income : ['General'])
-              : (state.categories.expense.length ? state.categories.expense : ['General']);
-            catSelect.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        buttons.forEach(b => {
+          const btnCenter = b.offsetLeft + 4 + b.offsetWidth / 2;
+          const dist = Math.abs(pillCenter - btnCenter);
+          if (dist < smallestDist) {
+            smallestDist = dist;
+            closestBtn = b;
           }
-        }
-
-        document.querySelectorAll('.tx-mode-btn').forEach((b) => {
-          b.addEventListener('click', () => setMode(b.dataset.txMode));
         });
-        setMode('expense');
 
-        document.getElementById('newTxForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const type = modeInput.value;
-          const amount = parseFloat(document.getElementById('txAmt').value);
-          const rawDate = document.getElementById('txDt').value;
-          const date = parseDateTimeInputToISO(rawDate);
-          const title = document.getElementById('txTtl').value.trim();
-          const accountId = document.getElementById('txFrom').value;
-          const toAccountId = document.getElementById('txTo').value;
-          const category = type === 'transfer' ? 'Transfer' : catSelect.value;
-          const note = document.getElementById('txNt').value.trim();
-
-          if (!title || isNaN(amount) || amount <= 0) return;
-          if (!date) {
-            showNotice('Please pick a valid date and time.');
-            return;
-          }
-          if (type === 'transfer' && accountId === toAccountId) {
-            showNotice('Choose two different accounts for a transfer.');
-            return;
-          }
-
-          const tx = { id: 'tx_' + Date.now(), type, amount, title, category, accountId, toAccountId, date: rawDate || date, note };
-          state.transactions.unshift(tx);
-          applyAccountEffect(tx);
-          saveState();
-          closeModal();
-          render();
-          showNotice('Entry saved.');
+        buttons.forEach(b => {
+          const isHovered = b === closestBtn;
+          b.classList.toggle('text-iosBlue', isHovered);
+          b.classList.toggle('dark:text-white', isHovered);
+          b.classList.toggle('font-bold', isHovered);
+          b.classList.toggle('text-neutral-600', !isHovered);
+          b.classList.toggle('dark:text-neutral-300', !isHovered);
         });
       });
 
-      function renderInsights(container) {
-        const prefix = currentMonthPrefix();
-        const items = state.transactions.filter((t) => {
-          if (state.insightsRange === 'month') {
-            return String(t.date || '').startsWith(prefix);
+      const finishDockInteraction = (e) => {
+        if (!isDockDragging) return;
+        const totalDelta = Math.abs(e.clientX - dockStartX);
+        isDockDragging = false;
+        dock.classList.remove('is-pressed');
+        pill.classList.remove('liquid-pill-dragging');
+        pill.classList.add('liquid-pill-spring');
+
+        const buttons = getTabButtons();
+        if (!buttons.length) return;
+
+        let targetBtn = null;
+        if (totalDelta < 6) {
+          // Treat as a crisp tap/click using the button captured on pointerdown
+          targetBtn = dockDownTab || e.target.closest('.dock-tab-btn');
+          if (!targetBtn) {
+            const dockRect = dock.getBoundingClientRect();
+            const relX = e.clientX - dockRect.left;
+            targetBtn = buttons.find(b => relX >= b.offsetLeft && relX <= b.offsetLeft + b.offsetWidth) || null;
           }
-          return true;
+        } else {
+          // Snap to nearest tab from current scrubbed pill center
+          const pillCenter = pillCurrentLeft + pillCurrentWidth / 2;
+          let smallestDist = Infinity;
+          buttons.forEach(b => {
+            const btnCenter = b.offsetLeft + 4 + b.offsetWidth / 2;
+            const dist = Math.abs(pillCenter - btnCenter);
+            if (dist < smallestDist) {
+              smallestDist = dist;
+              targetBtn = b;
+            }
+          });
+        }
+
+        dockDownTab = null;
+
+        if (targetBtn) {
+          const newFilter = targetBtn.getAttribute('data-filter');
+          setFilter(newFilter, true);
+        } else {
+          updateLiquidPillPosition(true, 1);
+        }
+      };
+
+      dock.addEventListener('pointerup', finishDockInteraction);
+      dock.addEventListener('pointercancel', finishDockInteraction);
+      window.addEventListener('resize', () => updateLiquidPillPosition(false));
+    }
+
+    function renderTransactionList() {
+      const container = document.getElementById('transactionsContainer');
+
+      if (activeFilter === 'Owed') {
+        renderOwedView(container);
+        return;
+      }
+
+      const filtered = transactions
+        .filter(tx => activeFilter === 'All' || tx.method === activeFilter)
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
         });
 
-        const spent = items.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const income = items.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const net = income - spent;
-
-        const byCat = {};
-        items.filter((t) => t.type === 'expense').forEach((t) => {
-          const cat = t.category || 'Other';
-          byCat[cat] = (byCat[cat] || 0) + Number(t.amount || 0);
-        });
-        const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-
+      if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl dime-subtle">
-            <button type="button" data-range="month" class="range-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background-color: ${state.insightsRange === 'month' ? 'var(--bg-card)' : 'transparent'};">This Month</button>
-            <button type="button" data-range="all" class="range-btn py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background-color: ${state.insightsRange === 'all' ? 'var(--bg-card)' : 'transparent'};">All Time</button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Spending</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(spent)}</div>
-            </div>
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Income</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5" style="color: var(--income);">${formatMoney(income)}</div>
-            </div>
-            <div class="dime-card p-3">
-              <div class="text-[11px] dime-muted">Net</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5">${formatMoney(net)}</div>
-            </div>
-          </div>
-
-          <div class="dime-card p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[11px] font-semibold uppercase tracking-wider dime-muted">Spending by Category</div>
-                <div id="stocksActiveLabel" class="text-base font-bold mt-0.5">${sortedCats.length ? escapeHtml(sortedCats[0][0]) : 'No Expenses'}</div>
-              </div>
-              <div class="text-right">
-                <div id="stocksActiveValue" class="text-base font-bold tabular-nums" style="color: var(--expense);">${sortedCats.length ? formatMoney(sortedCats[0][1]) : formatMoney(0)}</div>
-                <div id="stocksActiveShare" class="text-[11px] font-semibold tabular-nums dime-muted">${sortedCats.length && spent > 0 ? `${Math.round((sortedCats[0][1] / spent) * 100)}% of spend` : '0% of spend'}</div>
-              </div>
-            </div>
-
-            ${sortedCats.length === 0 ? `
-              <div class="text-xs dime-muted py-6 text-center">No expenses in this period.</div>
-            ` : `
-              <div id="stocksChartArea" class="stocks-chart-wrap pt-1">
-                <svg id="stocksChartSvg" viewBox="0 0 360 165" class="w-full h-44 overflow-visible">
-                  <defs>
-                    <linearGradient id="appleStocksFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.34" />
-                      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <line x1="0" y1="14" x2="360" y2="14" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3" />
-                  <line x1="0" y1="76" x2="360" y2="76" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3" />
-                  <line x1="0" y1="138" x2="360" y2="138" stroke="currentColor" stroke-opacity="0.14" />
-                  <text id="stocksMaxLabel" x="358" y="10" text-anchor="end" fill="currentColor" opacity="0.5" font-size="10" class="tabular-nums"></text>
-                  <text id="stocksMinLabel" x="358" y="134" text-anchor="end" fill="currentColor" opacity="0.5" font-size="10" class="tabular-nums"></text>
-                  <path id="stocksAreaPath" fill="url(#appleStocksFill)" />
-                  <path id="stocksLinePath" fill="none" stroke="#0a84ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                  <g id="stocksPointNodes"></g>
-                  <g id="stocksXAxisLabels"></g>
-                </svg>
-                <div id="stocksScrubLine" class="stocks-scrub-line"></div>
-                <div id="stocksScrubDot" class="stocks-scrub-dot"></div>
-              </div>
-
-              <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-hairline);">
-                ${sortedCats.map(([cat, val], idx) => {
-                  const pct = spent > 0 ? Math.round((val / spent) * 100) : 0;
-                  return `
-                    <button type="button" data-cat-idx="${idx}" class="stocks-cat-row w-full flex items-center justify-between text-xs py-1.5 px-2 rounded-xl dime-subtle cursor-pointer text-left">
-                      <span class="font-semibold truncate pr-2">${escapeHtml(cat)}</span>
-                      <span class="font-bold tabular-nums shrink-0">${formatMoney(val)} <span class="dime-muted font-medium">(${pct}%)</span></span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
+          <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-8 text-center border border-black/5 dark:border-white/5">
+            <div class="text-3xl mb-2">💸</div>
+            <p class="text-sm font-semibold text-neutral-700 dark:text-neutral-200">No spends recorded</p>
+            <p class="text-xs text-neutral-400 mt-1">Tap "Add Spend" below to log a UPI, Cash, Card, or Online payment.</p>
           </div>
         `;
-
-        container.querySelectorAll('.range-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.insightsRange = btn.dataset.range;
-            saveState();
-            render();
-          });
-        });
-
-        if (sortedCats.length > 0) {
-          const chartArea = document.getElementById('stocksChartArea');
-          const svg = document.getElementById('stocksChartSvg');
-          const areaPath = document.getElementById('stocksAreaPath');
-          const linePath = document.getElementById('stocksLinePath');
-          const nodesGroup = document.getElementById('stocksPointNodes');
-          const xAxisGroup = document.getElementById('stocksXAxisLabels');
-          const maxLabel = document.getElementById('stocksMaxLabel');
-          const minLabel = document.getElementById('stocksMinLabel');
-          const scrubLine = document.getElementById('stocksScrubLine');
-          const scrubDot = document.getElementById('stocksScrubDot');
-          const activeLabel = document.getElementById('stocksActiveLabel');
-          const activeValue = document.getElementById('stocksActiveValue');
-          const activeShare = document.getElementById('stocksActiveShare');
-
-          const width = 360;
-          const topY = 16;
-          const bottomY = 136;
-          const values = sortedCats.map(([, v]) => Number(v || 0));
-          const maxVal = Math.max(...values);
-          const minVal = Math.min(...values);
-          const span = maxVal - minVal;
-
-          maxLabel.textContent = formatMoney(maxVal);
-          minLabel.textContent = formatMoney(minVal);
-
-          const points = sortedCats.map(([cat, val], i) => {
-            const x = sortedCats.length === 1
-              ? width / 2
-              : (i / (sortedCats.length - 1)) * (width - 24) + 12;
-            const norm = span > 0 ? (val - minVal) / span : 0.5;
-            const y = bottomY - norm * (bottomY - topY);
-            return { x, y, cat, val };
-          });
-
-          const lineD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-          const firstX = points[0].x.toFixed(1);
-          const lastX = points[points.length - 1].x.toFixed(1);
-          const areaD = `${lineD} L ${lastX} ${bottomY} L ${firstX} ${bottomY} Z`;
-
-          linePath.setAttribute('d', lineD);
-          areaPath.setAttribute('d', areaD);
-
-          nodesGroup.innerHTML = points.map((p, i) => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#0a84ff" stroke="#1c1c1e" stroke-width="1.5" data-pt-idx="${i}" />
-          `).join('');
-
-          const firstLabel = escapeHtml(points[0].cat.slice(0, 12));
-          const midPoint = points[Math.floor(points.length / 2)];
-          const midLabel = escapeHtml(midPoint.cat.slice(0, 12));
-          const lastLabel = escapeHtml(points[points.length - 1].cat.slice(0, 12));
-
-          xAxisGroup.innerHTML = `
-            <text x="12" y="156" text-anchor="start" fill="currentColor" opacity="0.55" font-size="10">${firstLabel}</text>
-            ${points.length > 2 ? `<text x="${midPoint.x.toFixed(1)}" y="156" text-anchor="middle" fill="currentColor" opacity="0.55" font-size="10">${midLabel}</text>` : ''}
-            <text x="${width - 12}" y="156" text-anchor="end" fill="currentColor" opacity="0.55" font-size="10">${lastLabel}</text>
-          `;
-
-          function highlightIndex(idx, showScrub) {
-            const clamped = Math.max(0, Math.min(points.length - 1, idx));
-            const pt = points[clamped];
-            const pct = spent > 0 ? Math.round((pt.val / spent) * 100) : 0;
-
-            activeLabel.textContent = pt.cat;
-            activeValue.textContent = formatMoney(pt.val);
-            activeShare.textContent = `${pct}% of spend`;
-
-            container.querySelectorAll('.stocks-cat-row').forEach((row, rIdx) => {
-              row.style.outline = rIdx === clamped ? '1.5px solid var(--accent)' : 'none';
-            });
-
-            if (showScrub && chartArea) {
-              const rect = chartArea.getBoundingClientRect();
-              const xPx = (pt.x / width) * rect.width;
-              const yPx = (pt.y / 165) * rect.height;
-              scrubLine.style.left = `${xPx}px`;
-              scrubLine.style.opacity = '1';
-              scrubDot.style.left = `${xPx}px`;
-              scrubDot.style.top = `${yPx}px`;
-              scrubDot.style.opacity = '1';
-            } else {
-              scrubLine.style.opacity = '0';
-              scrubDot.style.opacity = '0';
-            }
-          }
-
-          function scrubFromClientX(clientX) {
-            const rect = svg.getBoundingClientRect();
-            if (!rect.width) return;
-            const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
-            const svgX = (relX / rect.width) * width;
-            let bestIdx = 0;
-            let bestDist = Infinity;
-            points.forEach((p, i) => {
-              const d = Math.abs(p.x - svgX);
-              if (d < bestDist) {
-                bestDist = d;
-                bestIdx = i;
-              }
-            });
-            highlightIndex(bestIdx, true);
-          }
-
-          let scrubbing = false;
-          chartArea.addEventListener('pointerdown', (e) => {
-            scrubbing = true;
-            chartArea.setPointerCapture?.(e.pointerId);
-            scrubFromClientX(e.clientX);
-          });
-          chartArea.addEventListener('pointermove', (e) => {
-            if (scrubbing || e.pointerType === 'mouse') {
-              scrubFromClientX(e.clientX);
-            }
-          });
-          chartArea.addEventListener('pointerup', () => {
-            scrubbing = false;
-            highlightIndex(0, false);
-          });
-          chartArea.addEventListener('pointerleave', () => {
-            scrubbing = false;
-            highlightIndex(0, false);
-          });
-
-          container.querySelectorAll('.stocks-cat-row').forEach((row) => {
-            row.addEventListener('click', () => {
-              const idx = Number(row.dataset.catIdx);
-              highlightIndex(idx, true);
-            });
-          });
-
-          highlightIndex(0, false);
-        }
+        return;
       }
 
-      function getCashAccount() {
-        let cashAcc = state.accounts.find((a) => a.id === 'acc_cash') || state.accounts.find((a) => /cash/i.test(a.name));
-        if (!cashAcc) {
-          cashAcc = { id: 'acc_cash', name: 'Cash Wallet', balance: 0 };
-          state.accounts.push(cashAcc);
-        }
-        return cashAcc;
-      }
+      // Group transactions by date
+      const groups = {};
+      filtered.forEach(tx => {
+        if (!groups[tx.date]) groups[tx.date] = [];
+        groups[tx.date].push(tx);
+      });
 
-      function renderCashSpends(container) {
-        const cashAcc = getCashAccount();
-        const cashExpenses = state.transactions.filter(
-          (t) => t.type === 'expense' && t.accountId === cashAcc.id
-        );
-        const totalCashSpent = cashExpenses.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      container.innerHTML = Object.keys(groups).map(dateKey => {
+        const items = groups[dateKey];
+        const daySum = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-        container.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="dime-card p-3.5">
-              <div class="text-[11px] dime-muted">Cash Spent</div>
-              <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--expense);">${formatMoney(totalCashSpent)}</div>
+        const rowsHTML = items.map(tx => {
+          const methodObj = PAYMENT_METHODS.find(m => m.id === tx.method) || PAYMENT_METHODS[0];
+          const allCats = getAllCategories();
+          const catObj = allCats.find(c => c.id === tx.category) || { id: tx.category || 'Other', emoji: '🏷️' };
+          const isArmed = pendingDeleteId === tx.id;
+
+          return `
+            <div class="flex items-center justify-between p-3.5 gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${methodObj.bgClass} ${methodObj.colorClass} flex items-center justify-center shrink-0">
+                  ${methodObj.icon}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold truncate text-black dark:text-white">
+                    ${escapeHTML(tx.note || tx.category)}
+                  </p>
+                  <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <span class="font-semibold ${methodObj.colorClass}">${tx.method}</span>
+                    <span>•</span>
+                    <span class="truncate">${catObj.emoji} ${tx.category}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm font-bold tabular-nums text-black dark:text-white">${formatINR(tx.amount)}</span>
+                <button
+                  onclick="handleDeleteClick('${tx.id}')"
+                  aria-label="Delete spend"
+                  class="px-2 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                    isArmed
+                      ? 'bg-red-500 text-white'
+                      : 'text-neutral-400 hover:text-red-500 bg-neutral-100 dark:bg-neutral-800'
+                  }"
+                >
+                  ${isArmed ? 'Confirm' : '✕'}
+                </button>
+              </div>
             </div>
-            <div class="dime-card p-3.5">
-              <div class="text-[11px] dime-muted">${escapeHtml(cashAcc.name)}</div>
-              <div class="text-lg font-bold tabular-nums mt-0.5">${formatMoney(cashAcc.balance)}</div>
+          `;
+        }).join('');
+
+        return `
+          <div>
+            <div class="flex items-center justify-between px-1 mb-1.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">${formatDisplayDate(dateKey)}</h3>
+              <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 tabular-nums">${formatINR(daySum)}</span>
+            </div>
+            <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 shadow-xs border border-black/5 dark:border-white/5 overflow-hidden">
+              ${rowsHTML}
             </div>
           </div>
+        `;
+      }).join('');
+    }
 
-          <button id="openAddCashSpendBtn" type="button" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--accent);">+ Add Cash Spend</button>
+    function renderOwedView(container) {
+      const activeOwed = owedItems.filter(item => !item.settled);
+      const totalOwed = activeOwed.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-          <div class="space-y-2">
-            <div class="text-xs font-semibold dime-muted px-1">Cash Expenses (${cashExpenses.length})</div>
-            ${cashExpenses.length === 0 ? `
-              <div class="dime-card p-6 text-center text-xs dime-muted">No cash spends recorded yet.</div>
-            ` : `
-              <div class="dime-card divide-y" style="border-color: var(--border-hairline);">
-                ${cashExpenses.map((tx) => `
-                  <div class="p-3 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-sm font-semibold truncate">${escapeHtml(tx.title)}</div>
-                      <div class="text-xs dime-muted truncate">${escapeHtml(tx.category || 'Cash')} • ${escapeHtml(formatISODateToDDMMYYYY(tx.date))}${tx.note ? ` • ${escapeHtml(tx.note)}` : ''}</div>
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                      <span class="text-sm font-bold tabular-nums" style="color: var(--expense);">-${formatMoney(tx.amount)}</span>
-                      <button type="button" data-del-cash="${escapeHtml(tx.id)}" class="text-xs font-semibold dime-muted hover:underline cursor-pointer">Del</button>
+      const headerCard = `
+        <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-4 shadow-sm border border-black/5 dark:border-white/5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Owed to You</p>
+            <p class="text-2xl font-bold mt-1 tracking-tight tabular-nums">${formatINR(totalOwed)}</p>
+            <p class="text-[11px] text-neutral-400 mt-0.5">${activeOwed.length} pending ${activeOwed.length === 1 ? 'person' : 'people'}</p>
+          </div>
+          <button
+            type="button"
+            onclick="openOwedModal()"
+            class="px-3.5 py-2 rounded-xl bg-iosBlue dark:bg-iosBlueDark text-white text-xs font-semibold active:scale-95 transition-transform shadow-xs"
+          >
+            + Add Owed
+          </button>
+        </div>
+      `;
+
+      if (activeOwed.length === 0) {
+        container.innerHTML = `
+          ${headerCard}
+          <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl p-8 text-center border border-black/5 dark:border-white/5">
+            <div class="text-3xl mb-2">🤝</div>
+            <p class="text-sm font-semibold text-neutral-700 dark:text-neutral-200">No pending amounts owed</p>
+            <p class="text-xs text-neutral-400 mt-1">Tap "+ Add Owed" to track money someone owes you.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        ${headerCard}
+        <div class="bg-iosCard dark:bg-iosCardDark rounded-2xl divide-y divide-neutral-100 dark:divide-neutral-800 shadow-xs border border-black/5 dark:border-white/5 overflow-hidden">
+          ${activeOwed.map(item => {
+            const methodObj = PAYMENT_METHODS.find(m => m.id === item.method) || PAYMENT_METHODS[0];
+            return `
+              <div class="flex items-center justify-between p-3.5 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 font-bold text-sm">
+                    ${escapeHTML((item.person || '?').slice(0, 2).toUpperCase())}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold truncate text-black dark:text-white">${escapeHTML(item.person)}</p>
+                    <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                      <span>${escapeHTML(item.note || 'Owed to you')}</span>
+                      <span>•</span>
+                      <span class="font-medium ${methodObj.colorClass}">${methodObj.label}</span>
+                      <span>•</span>
+                      <span>${formatDisplayDate(item.date || getTodayISO())}</span>
                     </div>
                   </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-
-        document.getElementById('openAddCashSpendBtn').addEventListener('click', () => {
-          const nowPickerVal = nowDateTimeLocalValue();
-          const cats = state.categories.expense.length ? state.categories.expense : ['General'];
-
-          openModal('New Cash Spend', `
-            <form id="cashSpendForm" class="space-y-3 text-sm">
-              <div class="grid grid-cols-1 gap-2.5">
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Amount (${escapeHtml(state.currency)})</label>
-                  <input id="csAmt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Date &amp; Time</label>
-                  <input id="csDate" type="datetime-local" value="${nowPickerVal}" required class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Title</label>
-                <input id="csTitle" type="text" required placeholder="What did you pay cash for?" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Category</label>
-                <select id="csCat" class="w-full px-3 py-2 rounded-xl dime-subtle">
-                  ${cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <input id="csNote" type="text" placeholder="Note (optional)" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Cash Spend</button>
-            </form>
-          `);
 
-          document.getElementById('cashSpendForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const amount = parseFloat(document.getElementById('csAmt').value);
-            const rawDate = document.getElementById('csDate').value;
-            const date = parseDateTimeInputToISO(rawDate);
-            const title = document.getElementById('csTitle').value.trim();
-            const category = document.getElementById('csCat').value;
-            const note = document.getElementById('csNote').value.trim();
-            if (!title || isNaN(amount) || amount <= 0) return;
-            if (!date) {
-              showNotice('Please pick a valid date and time.');
-              return;
-            }
-
-            const tx = {
-              id: 'tx_' + Date.now(),
-              type: 'expense',
-              title,
-              amount,
-              category,
-              accountId: cashAcc.id,
-              date: rawDate || date,
-              note
-            };
-            state.transactions.unshift(tx);
-            applyAccountEffect(tx);
-            saveState();
-            closeModal();
-            render();
-            showNotice('Cash spend recorded.');
-          });
-        });
-
-        container.querySelectorAll('[data-del-cash]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delCash;
-            const tx = state.transactions.find((t) => t.id === id);
-            if (tx) revertAccountEffect(tx);
-            state.transactions = state.transactions.filter((t) => t.id !== id);
-            saveState();
-            render();
-          });
-        });
-      }
-
-      function renderSettings(container) {
-        const iconPresets = [
-          { key: 'rupee_dark', name: 'Obsidian Rupee', desc: 'Black & silver gradient' },
-          { key: 'blue_pulse', name: 'Cobalt Pulse', desc: 'Midnight & sky blue' },
-          { key: 'emerald_vault', name: 'Emerald Vault', desc: 'Deep green & mint' }
-        ];
-
-        const prof = state.profile || { photo: '', name: '', email: '', phone: '' };
-        const initials = (prof.name || 'U')
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((w) => w[0]?.toUpperCase() || '')
-          .join('') || 'U';
-
-        container.innerHTML = `
-          <button id="openProfileModalBtn" type="button" class="w-full dime-card p-4 flex items-center justify-between gap-3 cursor-pointer text-left">
-            <div class="flex items-center gap-3 min-w-0">
-              ${prof.photo
-                ? `<img src="${escapeHtml(prof.photo)}" alt="Profile Photo" class="w-12 h-12 rounded-full object-cover shrink-0 border" style="border-color: var(--border-hairline);" />`
-                : `<div class="w-12 h-12 rounded-full dime-subtle flex items-center justify-center text-sm font-bold shrink-0">${escapeHtml(initials)}</div>`
-              }
-              <div class="min-w-0">
-                <div class="text-sm font-bold truncate">${escapeHtml(prof.name || 'Your Profile')}</div>
-                <div class="text-xs dime-muted truncate">${escapeHtml(prof.email || prof.phone || 'Tap to add photo, name, email & phone')}</div>
-              </div>
-            </div>
-            <span class="text-xs font-semibold px-3 py-1.5 rounded-full dime-subtle shrink-0">Edit</span>
-          </button>
-
-          <div class="dime-card p-4 space-y-3">
-            <h2 class="text-sm font-bold">Appearance</h2>
-            <div class="flex items-center justify-between text-xs">
-              <div>
-                <div class="font-semibold">Color Theme</div>
-                <div class="dime-muted mt-0.5">${state.darkMode ? 'Dark mode enabled' : 'Light mode enabled'}</div>
-              </div>
-              <button id="toggleDarkBtn" type="button" class="px-3.5 py-2 rounded-xl dime-subtle font-semibold cursor-pointer">${state.darkMode ? 'Switch to Light' : 'Switch to Dark'}</button>
-            </div>
-            <div class="flex items-center justify-between text-xs pt-1 border-t" style="border-color: var(--border-hairline);">
-              <span class="font-semibold">Currency Symbol</span>
-              <select id="currencySel" class="px-3 py-1.5 rounded-xl dime-subtle font-semibold">
-                <option value="₹" ${state.currency === '₹' ? 'selected' : ''}>₹ INR</option>
-                <option value="$" ${state.currency === '$' ? 'selected' : ''}>$ USD</option>
-                <option value="€" ${state.currency === '€' ? 'selected' : ''}>€ EUR</option>
-                <option value="£" ${state.currency === '£' ? 'selected' : ''}>£ GBP</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="dime-card p-4 space-y-3">
-            <div>
-              <h2 class="text-sm font-bold">App Icon</h2>
-              <p class="text-xs dime-muted mt-0.5">Updates the Home Screen shortcut icon. Re-add from Safari Share sheet if already pinned.</p>
-            </div>
-            <div class="space-y-2">
-              ${iconPresets.map((preset) => {
-                const selected = state.appIconStyle === preset.key;
-                return `
-                  <button type="button" data-icon-style="${escapeHtml(preset.key)}" class="w-full flex items-center justify-between p-2.5 rounded-xl dime-subtle cursor-pointer text-left" style="outline: ${selected ? '2px solid var(--accent)' : 'none'};">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <img src="${getAppIconSvgDataUri(preset.key)}" alt="${escapeHtml(preset.name)}" class="w-11 h-11 rounded-xl shrink-0 border" style="border-color: var(--border-hairline);" />
-                      <div class="min-w-0">
-                        <div class="text-xs font-bold truncate">${escapeHtml(preset.name)}</div>
-                        <div class="text-[11px] dime-muted truncate">${escapeHtml(preset.desc)}</div>
-                      </div>
-                    </div>
-                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: ${selected ? 'var(--accent)' : 'var(--bg-card)'}; color: ${selected ? '#ffffff' : 'var(--text-secondary)'};">${selected ? 'Active' : 'Select'}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-sm font-bold tabular-nums text-black dark:text-white">${formatINR(item.amount)}</span>
+                  <button
+                    type="button"
+                    onclick="settleOwedEntry('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-semibold active:scale-95 transition-transform shadow-xs"
+                  >
+                    Settled
                   </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
-          <div class="dime-card p-4 space-y-3">
-            <h2 class="text-sm font-bold">Backup &amp; Data</h2>
-            <div class="flex flex-wrap gap-2">
-              <button id="exportBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Export JSON</button>
-              <label class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">
-                Import JSON
-                <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
-              </label>
-              <button id="syncSnapshotBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Sync Snapshot</button>
-              <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer" style="background-color: var(--expense);">Reset Data</button>
-            </div>
-          </div>
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // 6. INTERACTIONS & MODAL LOGIC
+    // ==========================================
+    function setFilter(filter, fromDock = false) {
+      const prevIndex = DOCK_TABS.findIndex(t => t.id === activeFilter);
+      const nextIndex = DOCK_TABS.findIndex(t => t.id === filter);
+      const jumpDistance = Math.abs(nextIndex - prevIndex);
+
+      activeFilter = filter;
+      pendingDeleteId = null;
+
+      // Update label styling without resetting pill position prematurely
+      const buttons = document.querySelectorAll('#filterPillsContainer .dock-tab-btn');
+      buttons.forEach(b => {
+        const isActive = b.getAttribute('data-filter') === filter;
+        b.classList.toggle('text-iosBlue', isActive);
+        b.classList.toggle('dark:text-white', isActive);
+        b.classList.toggle('font-bold', isActive);
+        b.classList.toggle('text-neutral-600', !isActive);
+        b.classList.toggle('dark:text-neutral-300', !isActive);
+      });
+
+      // Apply subtle liquid stretch when hopping across tabs
+      const stretch = jumpDistance > 0 ? Math.min(1.18, 1 + jumpDistance * 0.045) : 1;
+      updateLiquidPillPosition(true, stretch);
+      renderTransactionList();
+    }
+
+    function handleDeleteClick(id) {
+      if (pendingDeleteId === id) {
+        transactions = transactions.filter(t => t.id !== id);
+        pendingDeleteId = null;
+        persistTransactions();
+        renderAll();
+        showToast('Entry deleted');
+      } else {
+        pendingDeleteId = id;
+        renderTransactionList();
+      }
+    }
+
+    function renderModalSelectors() {
+      const methodContainer = document.getElementById('modalMethodPills');
+      methodContainer.innerHTML = PAYMENT_METHODS.map(m => {
+        const isSelected = selectedMethod === m.id;
+        return `
+          <button
+            type="button"
+            onclick="selectModalMethod('${m.id}')"
+            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all active:scale-95 ${
+              isSelected
+                ? m.activeBorder + ' border-2'
+                : 'bg-iosCard dark:bg-iosSecondaryDark border-black/5 dark:border-white/5 text-neutral-600 dark:text-neutral-300'
+            }"
+          >
+            ${m.icon}
+            <span>${m.label}</span>
+          </button>
         `;
+      }).join('');
 
-        document.getElementById('syncSnapshotBtn').addEventListener('click', () => {
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-          openModal('Sync Snapshot Across Updates', `
-            <div class="space-y-3 text-xs">
-              <p class="dime-muted">Copy this code before updating or paste a code from a previous version to sync your data without re-entering transactions.</p>
-              <div>
-                <label class="block font-semibold mb-1">Your Current Data Code</label>
-                <textarea id="syncExportBox" rows="3" readonly class="w-full p-2.5 rounded-xl dime-subtle tabular-nums text-[11px]">${escapeHtml(encoded)}</textarea>
-                <button id="copySyncCodeBtn" type="button" class="mt-2 px-3 py-1.5 rounded-xl dime-subtle font-semibold cursor-pointer">Copy Sync Code</button>
-              </div>
-              <form id="syncImportForm" class="space-y-2 pt-2 border-t" style="border-color: var(--border-hairline);">
-                <label class="block font-semibold">Paste Sync Code to Restore</label>
-                <textarea id="syncImportBox" rows="3" placeholder="Paste sync code here..." class="w-full p-2.5 rounded-xl dime-subtle text-[11px]"></textarea>
-                <button type="submit" class="w-full py-2.5 rounded-xl text-white font-semibold cursor-pointer" style="background-color: var(--accent);">Apply Sync Code</button>
-              </form>
-            </div>
-          `);
+      const catContainer = document.getElementById('modalCategoryPills');
+      const allCats = getAllCategories();
+      const pillsHTML = allCats.map(c => {
+        const isSelected = selectedCategory === c.id;
+        const safeIdAttr = escapeHTML(c.id).replace(/'/g, '&#39;');
+        const deleteBadge = c.isCustom
+          ? `<span
+               role="button"
+               tabindex="0"
+               onclick="event.stopPropagation(); deleteCustomCategory('${safeIdAttr}');"
+               aria-label="Remove ${escapeHTML(c.id)} tag"
+               class="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] leading-none ${
+                 isSelected
+                   ? 'bg-white/25 text-white hover:bg-white/40'
+                   : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-red-500 hover:text-white'
+               }"
+             >×</span>`
+          : '';
 
-          document.getElementById('copySyncCodeBtn').addEventListener('click', () => {
-            const box = document.getElementById('syncExportBox');
-            if (!box) return;
-            box.select();
-            document.execCommand('copy');
-            showNotice('Sync code copied.');
-          });
+        return `
+          <button
+            type="button"
+            onclick="selectModalCategory('${safeIdAttr}')"
+            class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 ${
+              isSelected
+                ? 'bg-iosBlue dark:bg-iosBlueDark text-white shadow-xs'
+                : 'bg-iosCard dark:bg-iosSecondaryDark text-neutral-600 dark:text-neutral-300 border border-black/5 dark:border-white/5'
+            }"
+          >
+            <span>${escapeHTML(c.emoji)} ${escapeHTML(c.id)}</span>
+            ${deleteBadge}
+          </button>
+        `;
+      }).join('');
 
-          document.getElementById('syncImportForm').addEventListener('submit', (ev) => {
-            ev.preventDefault();
-            const rawCode = (document.getElementById('syncImportBox')?.value || '').trim();
-            if (!rawCode) return;
-            try {
-              const jsonStr = decodeURIComponent(escape(atob(rawCode)));
-              const parsed = JSON.parse(jsonStr);
-              state = { ...defaultData(), ...parsed };
-              applyTheme();
-              applyAppIcon();
-              saveState();
-              closeModal();
-              updateNav();
-              render();
-              showNotice('Synced data from snapshot.');
-            } catch {
-              showNotice('Invalid sync code.');
+      const addCustomBtn = `
+        <button
+          type="button"
+          onclick="toggleCustomCategoryInput()"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed transition-all active:scale-95 ${
+            isAddingCustomCategory
+              ? 'border-iosBlue dark:border-iosBlueDark text-iosBlue dark:text-iosBlueDark bg-iosBlue/10'
+              : 'border-neutral-400/60 dark:border-neutral-500/60 text-iosBlue dark:text-iosBlueDark bg-iosCard/60 dark:bg-iosSecondaryDark/60'
+          }"
+        >
+          <span>+ Custom</span>
+        </button>
+      `;
+
+      catContainer.innerHTML = pillsHTML + addCustomBtn;
+    }
+
+    function toggleCustomCategoryInput(forceState) {
+      isAddingCustomCategory = typeof forceState === 'boolean' ? forceState : !isAddingCustomCategory;
+      const row = document.getElementById('customCategoryRow');
+      if (isAddingCustomCategory) {
+        row.classList.remove('hidden');
+        document.getElementById('customCategoryInput').value = '';
+        document.getElementById('customEmojiInput').value = '🏷️';
+        renderModalSelectors();
+        setTimeout(() => document.getElementById('customCategoryInput').focus(), 40);
+      } else {
+        row.classList.add('hidden');
+        renderModalSelectors();
+      }
+    }
+
+    function saveCustomCategory() {
+      const nameInput = document.getElementById('customCategoryInput');
+      const emojiInput = document.getElementById('customEmojiInput');
+      const rawName = nameInput.value.trim();
+      const rawEmoji = emojiInput.value.trim() || '🏷️';
+
+      if (!rawName) {
+        showToast('Enter a tag name');
+        nameInput.focus();
+        return;
+      }
+
+      const existing = getAllCategories().find(c => c.id.toLowerCase() === rawName.toLowerCase());
+      if (existing) {
+        selectedCategory = existing.id;
+        toggleCustomCategoryInput(false);
+        showToast(`Selected "${existing.id}"`);
+        return;
+      }
+
+      const newCat = {
+        id: rawName,
+        emoji: rawEmoji,
+        isCustom: true
+      };
+
+      customCategories.push(newCat);
+      selectedCategory = newCat.id;
+      persistTransactions();
+      toggleCustomCategoryInput(false);
+      showToast(`Added tag "${newCat.id}"`);
+    }
+
+    function deleteCustomCategory(id) {
+      customCategories = customCategories.filter(c => c.id !== id);
+      if (selectedCategory === id) {
+        selectedCategory = DEFAULT_CATEGORIES[0].id;
+      }
+      persistTransactions();
+      renderModalSelectors();
+      showToast(`Removed tag "${id}"`);
+    }
+
+    function selectModalMethod(id) {
+      selectedMethod = id;
+      renderModalSelectors();
+    }
+
+    function selectModalCategory(id) {
+      selectedCategory = id;
+      renderModalSelectors();
+    }
+
+    function openAddModal() {
+      document.getElementById('amountInput').value = '';
+      document.getElementById('noteInput').value = '';
+      document.getElementById('dateInput').value = getTodayISO();
+      isAddingCustomCategory = false;
+      document.getElementById('customCategoryRow').classList.add('hidden');
+      renderModalSelectors();
+      document.getElementById('addModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('amountInput').focus(), 120);
+    }
+
+    function closeAddModal() {
+      isAddingCustomCategory = false;
+      document.getElementById('customCategoryRow').classList.add('hidden');
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function renderOwedMethodPills() {
+      const container = document.getElementById('owedMethodPills');
+      if (!container) return;
+      container.innerHTML = PAYMENT_METHODS.map(m => {
+        const isSelected = selectedOwedMethod === m.id;
+        return `
+          <button
+            type="button"
+            onclick="selectOwedMethod('${m.id}')"
+            class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-semibold transition-all active:scale-95 ${
+              isSelected
+                ? m.activeBorder + ' border-2'
+                : 'bg-iosCard dark:bg-iosSecondaryDark border-black/5 dark:border-white/5 text-neutral-600 dark:text-neutral-300'
+            }"
+          >
+            ${m.icon}
+            <span>${m.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectOwedMethod(id) {
+      selectedOwedMethod = id;
+      renderOwedMethodPills();
+    }
+
+    function openOwedModal() {
+      document.getElementById('owedAmountInput').value = '';
+      document.getElementById('owedPersonInput').value = '';
+      document.getElementById('owedNoteInput').value = '';
+      document.getElementById('owedDateInput').value = getTodayISO();
+      renderOwedMethodPills();
+      document.getElementById('owedModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('owedAmountInput').focus(), 120);
+    }
+
+    function closeOwedModal() {
+      document.getElementById('owedModal').classList.add('hidden');
+    }
+
+    function saveOwedEntry() {
+      const amountVal = parseFloat(document.getElementById('owedAmountInput').value);
+      const personVal = document.getElementById('owedPersonInput').value.trim();
+      const noteVal = document.getElementById('owedNoteInput').value.trim();
+      const dateVal = document.getElementById('owedDateInput').value || getTodayISO();
+
+      if (!amountVal || amountVal <= 0) {
+        showToast('Enter a valid amount in ₹');
+        document.getElementById('owedAmountInput').focus();
+        return;
+      }
+
+      if (!personVal) {
+        showToast('Enter who owes you');
+        document.getElementById('owedPersonInput').focus();
+        return;
+      }
+
+      const entry = {
+        id: 'owed-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        amount: Math.round(amountVal * 100) / 100,
+        person: personVal,
+        note: noteVal,
+        method: selectedOwedMethod,
+        date: dateVal,
+        settled: false,
+        createdAt: Date.now()
+      };
+
+      owedItems.unshift(entry);
+      persistTransactions();
+      closeOwedModal();
+      if (activeFilter === 'Owed') {
+        renderTransactionList();
+      }
+      showToast(`Added ${formatINR(entry.amount)} owed by ${entry.person}`);
+    }
+
+    function settleOwedEntry(id) {
+      const idx = owedItems.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const entry = owedItems[idx];
+      const settleDate = getTodayISO();
+
+      // Record settled payment in transactions so top summary & mode breakdown update immediately
+      transactions.unshift({
+        id: 'tx-settle-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        amount: Number(entry.amount) || 0,
+        method: entry.method || selectedOwedMethod || 'UPI',
+        category: 'Other',
+        note: `Settled by ${entry.person}${entry.note ? ' — ' + entry.note : ''}`,
+        date: settleDate,
+        createdAt: Date.now()
+      });
+
+      owedItems.splice(idx, 1);
+      persistTransactions();
+      renderAll();
+      showToast(`Settled ${formatINR(entry.amount)} from ${entry.person}`);
+    }
+
+    function saveTransaction() {
+      const amountVal = parseFloat(document.getElementById('amountInput').value);
+      const noteVal = document.getElementById('noteInput').value.trim();
+      const dateVal = document.getElementById('dateInput').value || getTodayISO();
+
+      if (!amountVal || amountVal <= 0) {
+        showToast('Enter a valid amount in ₹');
+        document.getElementById('amountInput').focus();
+        return;
+      }
+
+      const newTx = {
+        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        amount: Math.round(amountVal * 100) / 100,
+        method: selectedMethod,
+        category: selectedCategory,
+        note: noteVal,
+        date: dateVal,
+        createdAt: Date.now()
+      };
+
+      transactions.unshift(newTx);
+      persistTransactions();
+      closeAddModal();
+      renderAll();
+      showToast(`Saved ${formatINR(newTx.amount)} via ${newTx.method}`);
+    }
+
+    // ==========================================
+    // 7. BACKUP, EXPORT & IMPORT (iOS DATA SAFETY)
+    // ==========================================
+    function openBackupModal() {
+      confirmClearArmed = false;
+      document.getElementById('clearAllBtn').textContent = 'Clear All Local Data';
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify({
+        version: 3,
+        transactions,
+        customCategories,
+        owedItems
+      }, null, 2);
+      triggerDownload(payload, `spendlog-backup-${getTodayISO()}.json`, 'application/json');
+      showToast('JSON backup downloaded');
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Payment Mode', 'Category', 'Amount (INR)', 'Note'];
+      const rows = transactions.map(t => [
+        t.date,
+        `"${t.method}"`,
+        `"${t.category}"`,
+        t.amount,
+        `"${(t.note || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      triggerDownload(csv, `spendlog-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV exported');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const txList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.transactions) ? parsed.transactions : null);
+          if (!txList) throw new Error('Invalid format');
+
+          // Restore any custom categories included in backup
+          if (parsed && Array.isArray(parsed.customCategories)) {
+            const knownNames = new Set(getAllCategories().map(c => c.id.toLowerCase()));
+            parsed.customCategories.forEach(cat => {
+              if (cat && cat.id && !knownNames.has(String(cat.id).toLowerCase())) {
+                customCategories.push({
+                  id: String(cat.id),
+                  emoji: cat.emoji || '🏷️',
+                  isCustom: true
+                });
+                knownNames.add(String(cat.id).toLowerCase());
+              }
+            });
+          }
+
+          // Merge without duplicate IDs
+          const existingIds = new Set(transactions.map(t => t.id));
+          let addedCount = 0;
+          txList.forEach(item => {
+            if (item && item.amount && item.method && item.date) {
+              const id = item.id && !existingIds.has(item.id)
+                ? item.id
+                : 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+              transactions.push({
+                id,
+                amount: Number(item.amount),
+                method: item.method,
+                category: item.category || 'Other',
+                note: item.note || '',
+                date: item.date,
+                createdAt: item.createdAt || Date.now()
+              });
+              addedCount++;
             }
           });
+          persistTransactions();
+          renderAll();
+          closeBackupModal();
+          showToast(`Imported ${addedCount} entries`);
+        } catch (err) {
+          showToast('Invalid backup JSON file');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function handleClearAll() {
+      const btn = document.getElementById('clearAllBtn');
+      if (!confirmClearArmed) {
+        confirmClearArmed = true;
+        btn.textContent = 'Tap again to permanently erase all spends';
+        return;
+      }
+      transactions = [];
+      customCategories = [];
+      owedItems = [];
+      selectedCategory = DEFAULT_CATEGORIES[0].id;
+      persistTransactions();
+      renderAll();
+      closeBackupModal();
+      showToast('All spends cleared');
+    }
+
+    // ==========================================
+    // 8. INLINE SERVICE WORKER & APP ICON GENERATOR
+    // ==========================================
+    function setupOfflineAndIcon() {
+      // Generate crisp 180x180 PNG Apple Touch Icon & Favicon with Bank of Baroda sunburst emblem
+      try {
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 180;
+        iconCanvas.height = 180;
+        const ctx = iconCanvas.getContext('2d');
+
+        // Clean white iOS app tile background with subtle warm edge
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Build offscreen mask canvas to punch out the sun cutout & 5 radiating rays on the primary 'B'
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = 120;
+        maskCanvas.height = 100;
+        const mctx = maskCanvas.getContext('2d');
+
+        mctx.fillStyle = '#FFFFFF';
+        mctx.fillRect(0, 0, 120, 100);
+
+        // Primary slanted 'B' body
+        const primaryB = new Path2D('M11 76 L27 8 H58 C71 8 79 14.5 79 25.5 C79 34.5 72.5 41.5 61.5 44.2 C70 46.8 75 53.2 75 62.5 C75 76.5 63.5 85 45.5 85 H22 L11 76 Z');
+        mctx.fillStyle = '#F25623';
+        mctx.fill(primaryB);
+
+        // Punch out bottom-left sun core
+        mctx.globalCompositeOperation = 'destination-out';
+        mctx.beginPath();
+        mctx.arc(14, 88, 13, 0, Math.PI * 2);
+        mctx.fill();
+
+        // Punch out 5 radiating sun rays
+        const rays = [
+          [14, 88, 36, 10],
+          [14, 88, 55, 12],
+          [14, 88, 72, 23],
+          [14, 88, 67, 51],
+          [14, 88, 64, 71]
+        ];
+        mctx.strokeStyle = '#000000';
+        mctx.lineWidth = 2.3;
+        mctx.lineCap = 'round';
+        rays.forEach(([x1, y1, x2, y2]) => {
+          mctx.beginPath();
+          mctx.moveTo(x1, y1);
+          mctx.lineTo(x2, y2);
+          mctx.stroke();
         });
+        mctx.globalCompositeOperation = 'source-over';
 
-        document.getElementById('openProfileModalBtn').addEventListener('click', () => {
-          let draftPhoto = prof.photo || '';
-          const draftInitials = (prof.name || 'U')
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((w) => w[0]?.toUpperCase() || '')
-            .join('') || 'U';
+        // Draw masked primary 'B' and outer 'B' ribbon onto the 180x180 icon
+        ctx.save();
+        ctx.translate(22, 28);
+        ctx.scale(1.13, 1.13);
+        ctx.drawImage(maskCanvas, 0, 0);
 
-          openModal('Profile', `
-            <form id="profileForm" class="space-y-3 text-sm">
-              <div class="flex items-center gap-3">
-                <div id="profAvatarPreview" class="w-16 h-16 rounded-full dime-subtle flex items-center justify-center text-base font-bold overflow-hidden shrink-0 border" style="border-color: var(--border-hairline);">
-                  ${draftPhoto
-                    ? `<img src="${escapeHtml(draftPhoto)}" alt="Preview" class="w-full h-full object-cover" />`
-                    : `<span>${escapeHtml(draftInitials)}</span>`
-                  }
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <label class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">
-                    Upload Photo
-                    <input id="profPhotoFile" type="file" accept="image/*" class="hidden" />
-                  </label>
-                  <button id="profRemovePhotoBtn" type="button" class="px-3 py-2 rounded-xl dime-subtle text-xs font-semibold cursor-pointer">Remove Photo</button>
-                </div>
-              </div>
+        const outerRibbon = new Path2D('M76 9.5 C90 10.5 98 17.5 98 28 C98 37.5 90.5 44.5 78.5 46.8 C91 49.5 98 56.5 98 66.5 C98 81 84 91.5 60 92.5 H22 V89.5 H56 C76 88.5 87.5 79.5 87.5 66.5 C87.5 56 80 49.5 66.5 47.2 C78.5 44.5 86 37.5 86 28 C86 18.5 80.5 12 72 10.2 Z');
+        ctx.fillStyle = '#F25623';
+        ctx.fill(outerRibbon);
+        ctx.restore();
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">Name</label>
-                <input id="profName" type="text" value="${escapeHtml(prof.name || '')}" placeholder="Your full name" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
+        const iconDataUrl = iconCanvas.toDataURL('image/png');
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">Email</label>
-                <input id="profEmail" type="email" value="${escapeHtml(prof.email || '')}" placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl dime-subtle" />
-              </div>
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.sizes = '180x180';
+        appleIcon.href = iconDataUrl;
+        document.head.appendChild(appleIcon);
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">Phone Number</label>
-                <input id="profPhone" type="tel" value="${escapeHtml(prof.phone || '')}" placeholder="+91 98765 43210" class="w-full px-3 py-2 rounded-xl dime-subtle tabular-nums" />
-              </div>
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/png';
+        favicon.href = iconDataUrl;
+        document.head.appendChild(favicon);
+      } catch (e) {}
 
-              <button type="submit" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer" style="background-color: var(--accent);">Save Profile</button>
-            </form>
-          `);
+      // Request persistent storage on iOS
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist();
+      }
 
-          const previewEl = document.getElementById('profAvatarPreview');
-
-          document.getElementById('profPhotoFile').addEventListener('change', (ev) => {
-            const file = ev.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (loadEv) => {
-              draftPhoto = String(loadEv.target?.result || '');
-              previewEl.innerHTML = `<img src="${escapeHtml(draftPhoto)}" alt="Preview" class="w-full h-full object-cover" />`;
-            };
-            reader.readAsDataURL(file);
-          });
-
-          document.getElementById('profRemovePhotoBtn').addEventListener('click', () => {
-            draftPhoto = '';
-            const currentName = document.getElementById('profName')?.value || prof.name || 'U';
-            const nextInitials = currentName
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((w) => w[0]?.toUpperCase() || '')
-              .join('') || 'U';
-            previewEl.innerHTML = `<span>${escapeHtml(nextInitials)}</span>`;
-          });
-
-          document.getElementById('profileForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            state.profile = {
-              photo: draftPhoto,
-              name: document.getElementById('profName').value.trim(),
-              email: document.getElementById('profEmail').value.trim(),
-              phone: document.getElementById('profPhone').value.trim()
-            };
-            saveState();
-            closeModal();
-            render();
-            showNotice('Profile saved.');
-          });
-        });
-
-        document.getElementById('toggleDarkBtn').addEventListener('click', () => {
-          state.darkMode = !state.darkMode;
-          applyTheme();
-          saveState();
-          render();
-        });
-
-        document.getElementById('currencySel').addEventListener('change', (e) => {
-          state.currency = e.target.value;
-          saveState();
-          render();
-        });
-
-        container.querySelectorAll('[data-icon-style]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.appIconStyle = btn.dataset.iconStyle;
-            applyAppIcon();
-            saveState();
-            render();
-            showNotice('App icon updated.');
-          });
-        });
-
-        document.getElementById('exportBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'dime-backup.json';
-          a.click();
-          URL.revokeObjectURL(url);
-          showNotice('Backup exported.');
-        });
-
-        document.getElementById('importInput').addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            try {
-              const parsed = JSON.parse(ev.target.result);
-              state = { ...defaultData(), ...parsed };
-              applyTheme();
-              applyAppIcon();
-              saveState();
-              updateNav();
-              render();
-              showNotice('Backup imported.');
-            } catch {
-              showNotice('Invalid backup file.');
-            }
-          };
-          reader.readAsText(file);
-        });
-
-        document.getElementById('resetBtn').addEventListener('click', () => {
-          state = defaultData();
-          applyTheme();
-          applyAppIcon();
-          saveState();
-          updateNav();
-          render();
-          showNotice('Reset to default sample data.');
+      // Register Service Worker if hosted alongside sw.js over HTTPS
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then(() => {
+          updateOfflineIndicator();
+        }).catch(() => {
+          updateOfflineIndicator();
         });
       }
 
-      applyTheme();
-      applyAppIcon();
-      updateNav();
-      render();
-    })();
+      updateOfflineIndicator();
+      window.addEventListener('online', updateOfflineIndicator);
+      window.addEventListener('offline', updateOfflineIndicator);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          loadTransactions();
+          hydrateFromIndexedDBIfNeeded().then(() => {
+            renderAll();
+            updateOfflineIndicator();
+          });
+        }
+      });
+    }
+
+    // ==========================================
+    // 9. INITIALIZE APP
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadTransactions();
+      await hydrateFromIndexedDBIfNeeded();
+      renderAll();
+      setupLiquidDockGestures();
+      setupOfflineAndIcon();
+    });
   </script>
 </body>
 </html>
